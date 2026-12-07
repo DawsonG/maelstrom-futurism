@@ -12,9 +12,14 @@ const linkButtonBase = css`
   font-size: 16px;
   color: var(--mf-text);
 
-  &:hover {
+  &:hover:not(:disabled) {
     color: var(--mf-link);
     text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 `;
 

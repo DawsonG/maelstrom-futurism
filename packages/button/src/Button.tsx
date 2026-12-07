@@ -36,7 +36,7 @@ const getVariantStyle = (variant: ButtonVariant, outlineProp: boolean) => {
     box-shadow: inset 0 0 0 1px ${boxShadowColor};
     color: ${isOutline ? variantColor : 'var(--mf-text)'};
     transition: all var(--mf-dur-slow);
-    &:hover {
+    &:hover:not(:disabled) {
       box-shadow: inset 0 0 0 1000px ${boxShadowColor};
       color: var(--mf-text);
     }

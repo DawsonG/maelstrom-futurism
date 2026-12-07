@@ -15,9 +15,21 @@ export const buttonStyle = css`
   position: relative;
   overflow: hidden;
 
-  &:active {
+  &:active:not(:disabled) {
     filter: brightness(0.85);
     transform: scale(0.98);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &:disabled:not([aria-busy='true']) {
+    opacity: 0.4;
+  }
+
+  &[aria-busy='true'] {
+    cursor: progress;
   }
 
   div.rippleContainer {
