@@ -43,24 +43,19 @@ const getVariantStyle = (variant: ButtonVariant, outlineProp: boolean) => {
   `;
 };
 
-const Button = (props: ButtonProps): ReactNode => {
-  if (props.variant === 'link') {
-    return <LinkButton {...props} />;
-  }
-
-  const {
-    children,
-    onClick,
-    size = 'md',
-    variant = 'secondary',
-    outline,
-    type = 'button',
-    disabled = false,
-    loading = false,
-    styles,
-    ...rest
-  } = props;
-
+const StandardButton = ({
+  children,
+  onClick,
+  size = 'md',
+  variant = 'secondary',
+  outline,
+  type = 'button',
+  disabled = false,
+  loading = false,
+  styles,
+  style,
+  ...rest
+}: ButtonProps): ReactNode => {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const lastKnownWidth = useRef<number | undefined>(undefined);
   const [preservedWidth, setPreservedWidth] = useState<number | undefined>(undefined);
@@ -87,7 +82,7 @@ const Button = (props: ButtonProps): ReactNode => {
 
   const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
 
-  const mergedStyle = inlineStyle || rest.style ? { ...inlineStyle, ...rest.style } : undefined;
+  const mergedStyle = inlineStyle || style ? { ...inlineStyle, ...style } : undefined;
 
   const addRipple = (e: React.MouseEvent) => {
     if (!buttonRef || !buttonRef.current) return;
@@ -131,5 +126,8 @@ const Button = (props: ButtonProps): ReactNode => {
     </button>
   );
 };
+
+const Button = (props: ButtonProps): ReactNode =>
+  props.variant === 'link' ? <LinkButton {...props} /> : <StandardButton {...props} />;
 
 export default Button;
