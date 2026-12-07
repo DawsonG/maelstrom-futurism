@@ -265,7 +265,7 @@ const Input = React.forwardRef(
           aria-label={passwordVisible ? 'Hide password' : 'Show password'}
           onClick={() => setPasswordVisible(v => !v)}
         >
-          <span aria-hidden="true">{passwordVisible ? '🙈' : '👁'}</span>
+          <span aria-hidden="true">{passwordVisible ? '︶' : '👁'}</span>
         </button>
       ));
 
