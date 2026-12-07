@@ -85,7 +85,7 @@ const StandardButton = ({
   const mergedStyle = inlineStyle || style ? { ...inlineStyle, ...style } : undefined;
 
   const addRipple = (e: React.MouseEvent) => {
-    if (!buttonRef || !buttonRef.current) return;
+    if (!buttonRef.current) return;
 
     const rippleContainer = buttonRef.current.querySelector('div.rippleContainer');
     if (!rippleContainer) return;
@@ -101,7 +101,7 @@ const StandardButton = ({
   };
 
   const cleanUp = () => {
-    if (!buttonRef || !buttonRef.current) return;
+    if (!buttonRef.current) return;
     const rippleContainer = buttonRef.current.querySelector('div.rippleContainer');
     if (!rippleContainer) return;
 

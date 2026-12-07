@@ -56,6 +56,7 @@ const DropdownButton = (props: DropdownButtonProps) => {
           {items?.map((item, index) => (
             <button
               key={index}
+              type="button"
               css={dropdownItemStyle}
               onClick={() => {
                 item.onClick();

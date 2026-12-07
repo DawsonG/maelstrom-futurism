@@ -10,8 +10,9 @@ export interface DropdownRenderProps {
 }
 
 export interface DropdownProps {
-  /** The element that opens/closes the menu. Either a static node (click
-   *  toggles the menu automatically) or a render prop for full control over
+  /** The element that opens/closes the menu. Either a static node, which is
+   *  wrapped in an unstyled <button> that toggles the menu (so it must not
+   *  itself contain a button or link), or a render prop for full control over
    *  the trigger's own click handling and open/closed appearance. */
   trigger: ReactNode | ((props: DropdownRenderProps) => ReactNode);
 
@@ -29,6 +30,22 @@ export interface DropdownProps {
 const dropdownWrapperStyle = emotionCss`
   position: relative;
   display: inline-block;
+`;
+
+const staticTriggerStyle = emotionCss`
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--mf-border-width-medium) solid var(--mf-focus);
+    outline-offset: 2px;
+  }
 `;
 
 const dropdownMenuStyle = (align: DropdownAlign) => emotionCss`
@@ -70,7 +87,13 @@ export const Dropdown = ({ trigger, children, align = 'left', className }: Dropd
 
   return (
     <div css={dropdownWrapperStyle} className={className} ref={wrapperRef}>
-      {typeof trigger === 'function' ? trigger({ isOpen, toggle, close }) : <div onClick={toggle}>{trigger}</div>}
+      {typeof trigger === 'function' ? (
+        trigger({ isOpen, toggle, close })
+      ) : (
+        <button type="button" css={staticTriggerStyle} onClick={toggle} aria-haspopup="true" aria-expanded={isOpen}>
+          {trigger}
+        </button>
+      )}
 
       {isOpen && (
         <div css={dropdownMenuStyle(align)}>
