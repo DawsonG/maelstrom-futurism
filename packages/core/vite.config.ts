@@ -14,7 +14,7 @@ export default defineConfig({
     sourcemap: false,
     copyPublicDir: false,
     lib: {
-      entry: resolve(__dirname, 'lib/index.ts'),
+      entry: resolve(import.meta.dirname, 'lib/index.ts'),
       formats: ['es'],
     },
     rollupOptions: {
