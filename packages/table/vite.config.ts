@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react({ jsxImportSource: '@emotion/react' }), dts({ include: ['lib'] })],
   build: {
     lib: {
-      entry: resolve(__dirname, 'lib/index.ts'),
+      entry: resolve(import.meta.dirname, 'lib/index.ts'),
       formats: ['es'],
     },
     rollupOptions: {
