@@ -45,6 +45,9 @@ const readStoredScheme = (): 'dark' | 'light' | null => {
   return stored === 'dark' || stored === 'light' ? stored : null;
 };
 
+const systemPrefersDark = (): boolean =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
 interface ThemeProviderProps {
   theme: Theme;
   darkTheme?: Theme;
@@ -53,9 +56,14 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider = ({ theme, darkTheme, colorScheme = 'auto', children }: ThemeProviderProps): ReactNode => {
-  const [colorSchemeActual, setColorSchemeActual] = useState<'dark' | 'light'>('light');
-  const [_systemPrefersDark, setSystemPrefersDark] = useState(false);
   const [storedScheme, setStoredScheme] = useState<'dark' | 'light' | null>(() => readStoredScheme());
+  const [colorSchemeActual, setColorSchemeActual] = useState<'dark' | 'light'>(() => {
+    if (!darkTheme) return 'light';
+    if (storedScheme) return storedScheme;
+    if (colorScheme !== 'auto') return colorScheme;
+    return systemPrefersDark() ? 'dark' : 'light';
+  });
+  const [_systemPrefersDark, setSystemPrefersDark] = useState(false);
 
   useEffect(() => {
     if (!darkTheme) {
