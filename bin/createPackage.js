@@ -55,8 +55,8 @@ const createPackage = (name, options) => {
       "@maelstrom-futurism/core": "*"
     },
     "peerDependences": {
-      "react": ">= 18.0.0",
-      "react-dom": ">= 18.0.0"
+      "react": ">= 18.3.1",
+      "react-dom": ">= 18.3.1"
     }
   }`;
 
