@@ -13,7 +13,7 @@ interface ContainerProps {
 
 const Container = ({ fluid, children, margin, padding, maxWidth, ...rest }: ContainerProps): ReactNode => {
   const theme = useTheme();
-  let fWidth;
+  let fWidth: string | undefined;
   if (fluid) {
     fWidth = '100%';
   }

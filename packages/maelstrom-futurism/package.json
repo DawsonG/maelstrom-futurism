@@ -14,8 +14,7 @@
     "lint:fix": "biome check --write .",
     "test": "vitest run --root ../.. packages/maelstrom-futurism/",
     "test:dev": "vitest --root ../.. packages/maelstrom-futurism/",
-    "sync-deps": "node scripts/sync-dep-versions.js",
-    "prepublishOnly": "npm run sync-deps && npm run build"
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@maelstrom-futurism/button": "^0.11.4",

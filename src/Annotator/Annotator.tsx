@@ -152,6 +152,7 @@ const Annotator: React.FC<IAnnotator> = ({ name, label, value, isEditable = true
             disabled={!isEditable}
           />
 
+          {/* biome-ignore lint/security/noDangerouslySetInnerHtml: unpublished prototype. `text` isn't escaped, so never give it untrusted input. */}
           <div css={styles.zeroPos} dangerouslySetInnerHTML={{ __html: html }} />
         </div>
 

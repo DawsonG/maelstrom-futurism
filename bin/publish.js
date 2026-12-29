@@ -3,6 +3,7 @@ import path from 'path';
 import { execSync } from 'child_process';
 import readline from 'readline';
 import { printHeader } from './utils.js';
+import { syncInternalDependencies } from './versions.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PACKAGES_DIR = path.join(ROOT, 'packages');
@@ -24,7 +25,9 @@ const confirm = async question => {
 
 const pick = async (question, options) => {
   console.log(`\n${question}\n`);
-  options.forEach((opt, i) => console.log(`  ${i + 1}) ${opt}`));
+  options.forEach((opt, i) => {
+    console.log(`  ${i + 1}) ${opt}`);
+  });
   const ans = await ask('\nChoice: ');
   const idx = parseInt(ans, 10) - 1;
   if (idx < 0 || idx >= options.length) {
@@ -92,6 +95,11 @@ const publish = async () => {
     console.log('Working tree clean.\n');
   }
 
+  console.log('── Checks ──\n');
+  run('npm run lint');
+  run('npm run build');
+  run('npm test');
+
   // 2. Show current version and pick bump type
   const rootPkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8'));
   const currentVersion = rootPkg.version;
@@ -116,26 +124,15 @@ const publish = async () => {
   const packages = getPublishablePackages();
   for (const dir of packages) {
     const pkgPath = path.join(PACKAGES_DIR, dir, 'package.json');
-    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
+    const pkg = syncInternalDependencies(JSON.parse(fs.readFileSync(pkgPath, 'utf-8')), newVersion);
     pkg.version = newVersion;
     fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
     console.log(`  ✓ ${pkg.name}`);
   }
 
-  // 5. Sync meta-package dependencies
-  console.log('\nSyncing meta-package dependencies...');
-  const metaPkgPath = path.join(PACKAGES_DIR, 'maelstrom-futurism', 'package.json');
-  const metaPkg = JSON.parse(fs.readFileSync(metaPkgPath, 'utf-8'));
-  for (const dep of Object.keys(metaPkg.dependencies)) {
-    const depDir = dep.replace('@maelstrom-futurism/', '');
-    const depPkgPath = path.join(PACKAGES_DIR, depDir, 'package.json');
-    if (fs.existsSync(depPkgPath)) {
-      const depPkg = JSON.parse(fs.readFileSync(depPkgPath, 'utf-8'));
-      metaPkg.dependencies[dep] = `^${depPkg.version}`;
-    }
-  }
-  fs.writeFileSync(metaPkgPath, JSON.stringify(metaPkg, null, 2) + '\n');
-  console.log('  ✓ meta-package dependencies synced\n');
+  // 5. Refresh the lockfile so it matches the new versions
+  console.log('\nUpdating package-lock.json...');
+  run('npm install --package-lock-only');
 
   // 6. Git commit and tag
   console.log('── Committing ──\n');

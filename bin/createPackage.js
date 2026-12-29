@@ -2,63 +2,74 @@ import fs from 'fs';
 import path from 'path';
 import { printHeader } from './utils.js';
 
-const tsconfigJson = `{
-    "extends": "../../tsconfig.json",
-    "include": ["src"],
-    "compilerOptions": {
-        "outDir": "dist",
-        "jsxImportSource": "@emotion/react",
-        "jsx": "react-jsx",
-        "sourceMap": true,
-        "declaration": true,
-        "declarationDir": "dist"
-    }
-}`;
+const tsconfig = {
+  extends: '../../tsconfig.json',
+  include: ['src'],
+  compilerOptions: {
+    outDir: 'dist',
+    jsxImportSource: '@emotion/react',
+    declaration: true,
+    declarationDir: 'dist',
+  },
+};
+
+const viteConfig = `import { packageConfig } from '../../vite.package';
+
+export default packageConfig(import.meta.dirname);
+`;
+
+const toJson = value => `${JSON.stringify(value, null, 2)}\n`;
 
 const createPackage = (name, options) => {
   const { description, packageVersion } = options;
   const dir = path.join('packages', name);
   const src = path.join(dir, 'src');
 
-  const packageJson = `{
-    "name": "@maelstrom-futurism/${name}",
-    "version": "${packageVersion}",
-    "description": "${description}",
-    "private": true,
-    "main": "dist/index.js",
-    "module": "dist/index.js",
-    "types": "dist/index.d.ts",
-    "typings": "dist/index.d.ts",
-    "exports": {
-      ".": {
-        "require": "./dist/index.js",
-        "default": "./dist/index.js"
-      }
+  const packageJson = {
+    name: `@maelstrom-futurism/${name}`,
+    version: packageVersion,
+    description,
+    private: true,
+    type: 'module',
+    main: 'dist/index.js',
+    module: 'dist/index.js',
+    types: 'dist/index.d.ts',
+    typings: 'dist/index.d.ts',
+    exports: {
+      '.': {
+        require: './dist/index.js',
+        default: './dist/index.js',
+      },
     },
-    "files": [
-      "dist"
-    ],
-    "scripts": {
-      "build": "tsc",
-      "test": "vitest run --coverage",
-      "test:dev": "vitest"
+    files: ['dist'],
+    scripts: {
+      build: 'vite build',
+      test: `vitest run --root ../.. packages/${name}/`,
+      'test:dev': `vitest --root ../.. packages/${name}/`,
+      lint: 'biome check .',
+      'lint:fix': 'biome check --write .',
+      prepublishOnly: 'npm run build',
     },
-    "author": "Dawson Goodell <dawsong@osmstudios.com>",
-    "homepage": "https://mf.osmstudios.com",
-    "license": "SEE LICENSE IN LICENSE.txt",
-    "repository": {
-      "type": "git",
-      "url": "git+https://github.com/DawsonG/maelstrom-futurism.git",
-      "directory": "packages/${name}"
+    author: 'Dawson Goodell <dawsong@osmstudios.com>',
+    homepage: 'https://mf.osmstudios.com',
+    license: 'SEE LICENSE IN LICENSE.md',
+    repository: {
+      type: 'git',
+      url: 'git+https://github.com/DawsonG/maelstrom-futurism.git',
+      directory: `packages/${name}`,
     },
-    "dependencies": {
-      "@maelstrom-futurism/core": "*"
+    dependencies: {
+      '@maelstrom-futurism/core': '*',
     },
-    "peerDependences": {
-      "react": ">= 18.3.1",
-      "react-dom": ">= 18.3.1"
-    }
-  }`;
+    peerDependencies: {
+      '@emotion/react': '>= 11.10.5',
+      react: '>= 18.3.1',
+      'react-dom': '>= 18.3.1',
+    },
+    publishConfig: {
+      access: 'public',
+    },
+  };
 
   printHeader();
 
@@ -82,11 +93,17 @@ New src directory created ${src}.`);
   }
 
   try {
-    fs.writeFileSync(path.join(dir, 'package.json'), packageJson);
-    console.log('package.json created');
-
-    fs.writeFileSync(path.join(dir, 'tsconfig.json'), tsconfigJson);
-    console.log('tsconfig.json created');
+    const files = {
+      'package.json': toJson(packageJson),
+      'tsconfig.json': toJson(tsconfig),
+      'vite.config.ts': viteConfig,
+      'LICENSE.md': fs.readFileSync(path.join('packages', 'core', 'LICENSE.md'), 'utf-8'),
+      'src/index.ts': 'export {};\n',
+    };
+    for (const [file, content] of Object.entries(files)) {
+      fs.writeFileSync(path.join(dir, file), content);
+      console.log(`${file} created`);
+    }
   } catch (err) {
     console.error('Error creating files');
     throw err;
