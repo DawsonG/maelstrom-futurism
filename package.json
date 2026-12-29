@@ -15,7 +15,8 @@
   "repository": "https://github.com/DawsonG/maelstrom-futurism",
   "license": "MIT",
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
+    "build": "node ./bin/build.js",
+    "build:packages": "node ./bin/build.js --packages-only",
     "test": "vitest run",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",

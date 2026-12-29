@@ -1,18 +1,3 @@
-import { defineConfig } from 'vite';
-import { resolve } from 'path';
-import dts from 'unplugin-dts/vite';
+import { packageConfig } from '../../vite.package';
 
-export default defineConfig({
-  plugins: [dts({ include: ['src'], exclude: ['src/**/*.test.*'] })],
-  build: {
-    lib: {
-      entry: resolve(import.meta.dirname, 'src/index.ts'),
-      formats: ['es'],
-    },
-    rollupOptions: {
-      output: {
-        entryFileNames: '[name].js',
-      },
-    },
-  },
-});
+export default packageConfig(import.meta.dirname, { plugins: [] });

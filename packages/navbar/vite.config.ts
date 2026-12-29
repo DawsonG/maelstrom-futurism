@@ -1,28 +1,6 @@
-import { defineConfig } from 'vite';
-import { resolve } from 'path';
 import react from '@vitejs/plugin-react-swc';
-import sassDts from 'vite-plugin-sass-dts';
-import dts from 'unplugin-dts/vite';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
+import sassDts from 'vite-plugin-sass-dts';
+import { packageConfig } from '../../vite.package';
 
-export default defineConfig({
-  plugins: [react(), sassDts(), libInjectCss(), dts({ include: ['lib'] })],
-  build: {
-    lib: {
-      entry: resolve(import.meta.dirname, 'lib/index.ts'),
-      formats: ['es'],
-    },
-    rollupOptions: {
-      external: ['react', 'react/jsx-runtime', 'react-dom', '@maelstrom-futurism/core'],
-      output: {
-        assetFileNames: 'assets/[name][extname]',
-        entryFileNames: '[name].js',
-        globals: {
-          react: 'React',
-          'react-dom': 'ReactDOM',
-          'react/jsx-runtime': 'jsxRuntime',
-        },
-      },
-    },
-  },
-});
+export default packageConfig(import.meta.dirname, { plugins: [react(), sassDts(), libInjectCss()] });
