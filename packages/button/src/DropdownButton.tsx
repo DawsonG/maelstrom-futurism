@@ -7,6 +7,7 @@ import type { ButtonProps } from './types';
 
 interface DropdownButtonProps extends Omit<ButtonProps, 'onClick'> {
   items?: Array<{
+    /** Unique within the menu. */
     label: string;
     onClick: () => void;
   }>;
@@ -53,9 +54,9 @@ const DropdownButton = (props: DropdownButtonProps) => {
     >
       {({ close }) => (
         <div css={dropdownMenuListStyle}>
-          {items?.map((item, index) => (
+          {items?.map(item => (
             <button
-              key={index}
+              key={item.label}
               type="button"
               css={dropdownItemStyle}
               onClick={() => {
