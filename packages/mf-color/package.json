@@ -8,8 +8,8 @@
   "scripts": {
     "build": "vite build",
     "clean": "rm -Rf ./dist",
-    "test": "vitest run --coverage",
-    "test:dev": "vitest"
+    "test": "vitest run --root ../.. packages/mf-color/",
+    "test:dev": "vitest --root ../.. packages/mf-color/"
   },
   "repository": {
     "type": "git",

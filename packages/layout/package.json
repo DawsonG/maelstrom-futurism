@@ -34,8 +34,8 @@
     "clean": "rm -Rf dist",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "test": "vitest run --coverage",
-    "test:dev": "vitest",
+    "test": "vitest run --root ../.. packages/layout/",
+    "test:dev": "vitest --root ../.. packages/layout/",
     "prepublishOnly": "npm run build"
   },
   "bugs": {

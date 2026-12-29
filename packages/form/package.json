@@ -19,7 +19,8 @@
   "scripts": {
     "build": "vite build",
     "clean": "rm -Rf dist",
-    "test": "vitest run --coverage",
+    "test": "vitest run --root ../.. packages/form/",
+    "test:dev": "vitest --root ../.. packages/form/",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "prepublishOnly": "npm run build"

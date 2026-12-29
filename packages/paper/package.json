@@ -12,8 +12,8 @@
   "scripts": {
     "build": "vite build",
     "clean": "rm -Rf dist",
-    "test": "vitest run --coverage",
-    "test:dev": "vitest",
+    "test": "vitest run --root ../.. packages/paper/",
+    "test:dev": "vitest --root ../.. packages/paper/",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "prepublishOnly": "npm run build"

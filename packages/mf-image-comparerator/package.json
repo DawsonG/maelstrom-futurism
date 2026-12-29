@@ -13,8 +13,8 @@
         "dev": "vite",
         "build": "vite build",
         "clean": "rm -Rf dist",
-        "test": "vitest run --coverage",
-        "test:dev": "vitest"
+        "test": "vitest run --root ../.. packages/mf-image-comparerator/",
+        "test:dev": "vitest --root ../.. packages/mf-image-comparerator/"
     },
     "author": "Dawson Goodell <dawsong@osmstudios.com>",
     "homepage": "https://mf.osmstudios.com",

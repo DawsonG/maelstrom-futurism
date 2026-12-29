@@ -18,8 +18,8 @@
   ],
   "scripts": {
     "build": "vite build",
-    "test": "vitest run --coverage",
-    "test:dev": "vitest",
+    "test": "vitest run --root ../.. packages/tooltip/",
+    "test:dev": "vitest --root ../.. packages/tooltip/",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "prepublishOnly": "npm run build"

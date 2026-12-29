@@ -22,7 +22,11 @@ describe('BotLockedContent', () => {
 
   test('should show botContent when isBot is true', async () => {
     (isBot as Mock).mockResolvedValue(true);
-    const { queryByText } = render(<BotLockedContent botChildren={<h1>BOT</h1>} children={<h1>HUMAN</h1>} />);
+    const { queryByText } = render(
+      <BotLockedContent botChildren={<h1>BOT</h1>}>
+        <h1>HUMAN</h1>
+      </BotLockedContent>,
+    );
 
     await waitFor(() => expect(queryByText('BOT')).toBeTruthy());
     expect(queryByText('HUMAN')).toBeFalsy();
@@ -31,7 +35,11 @@ describe('BotLockedContent', () => {
   test('should show content when isBot is false', async () => {
     (isBot as Mock).mockResolvedValue(false);
 
-    const { queryByText } = render(<BotLockedContent botChildren={<h1>BOT</h1>} children={<h1>HUMAN</h1>} />);
+    const { queryByText } = render(
+      <BotLockedContent botChildren={<h1>BOT</h1>}>
+        <h1>HUMAN</h1>
+      </BotLockedContent>,
+    );
 
     await waitFor(() => expect(queryByText('HUMAN')).toBeTruthy());
     expect(queryByText('BOT')).toBeFalsy();
