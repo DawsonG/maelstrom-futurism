@@ -46,6 +46,8 @@ const getVariantStyle = (variant: ButtonVariant, outlineProp: boolean) => {
 const StandardButton = ({
   children,
   onClick,
+  onMouseDown,
+  onMouseUp,
   size = 'md',
   variant = 'secondary',
   outline,
@@ -113,8 +115,14 @@ const StandardButton = ({
       style={mergedStyle}
       onClick={onClick}
       ref={buttonRef}
-      onMouseDown={addRipple}
-      onMouseUp={cleanUp}
+      onMouseDown={event => {
+        addRipple(event);
+        onMouseDown?.(event);
+      }}
+      onMouseUp={event => {
+        cleanUp();
+        onMouseUp?.(event);
+      }}
       type={type}
       disabled={disabled || loading}
       aria-busy={loading}

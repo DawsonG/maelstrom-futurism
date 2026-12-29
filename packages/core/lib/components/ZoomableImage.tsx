@@ -1,4 +1,11 @@
-import { type CSSProperties, type ImgHTMLAttributes, type ReactNode, useEffect, useState } from 'react';
+import {
+  type CSSProperties,
+  type ImgHTMLAttributes,
+  type MouseEventHandler,
+  type ReactNode,
+  useEffect,
+  useState,
+} from 'react';
 import ReactDOM from 'react-dom';
 import { css as emotionCss, keyframes } from '@emotion/react';
 import { EASE_FUNCTION } from '../motion';
@@ -8,6 +15,8 @@ export type ZoomableImageProps = {
   /** Style override applied to the inline (non-zoomed) <img>. */
   styles?: StyleOverride;
   className?: string;
+  /** Called before the image zooms. Call `event.preventDefault()` to keep it from zooming. */
+  onClick?: MouseEventHandler<HTMLImageElement>;
 } & Omit<ImgHTMLAttributes<HTMLImageElement>, 'onClick'>;
 
 const thumbnailStyle = emotionCss`
@@ -62,7 +71,7 @@ const closeButtonStyle = emotionCss`
   }
 `;
 
-export const ZoomableImage = ({ styles, className, alt, ...rest }: ZoomableImageProps): ReactNode => {
+export const ZoomableImage = ({ styles, className, alt, onClick, ...rest }: ZoomableImageProps): ReactNode => {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -89,7 +98,10 @@ export const ZoomableImage = ({ styles, className, alt, ...rest }: ZoomableImage
         style={mergedStyle}
         className={className}
         alt={alt}
-        onClick={() => setIsOpen(true)}
+        onClick={event => {
+          onClick?.(event);
+          if (!event.defaultPrevented) setIsOpen(true);
+        }}
         {...rest}
       />
 
