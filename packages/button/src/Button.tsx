@@ -100,13 +100,12 @@ const StandardButton = ({
     rippler.setAttribute('style', `top: ${y}px; left: ${x}px; height: ${rippleSize}px; width: ${rippleSize}px;`);
   };
 
-  const cleanUp = () => {
-    if (!buttonRef.current) return;
-    const rippleContainer = buttonRef.current.querySelector('div.rippleContainer');
-    if (!rippleContainer) return;
-
-    rippleContainer.innerHTML = '';
-  };
+  const [cleanUp] = useState(() =>
+    debounce(() => {
+      const rippleContainer = buttonRef.current?.querySelector('div.rippleContainer');
+      if (rippleContainer) rippleContainer.innerHTML = '';
+    }, 1500),
+  );
 
   return (
     <button
@@ -115,7 +114,7 @@ const StandardButton = ({
       onClick={onClick}
       ref={buttonRef}
       onMouseDown={addRipple}
-      onMouseUp={debounce(cleanUp, 1500)}
+      onMouseUp={cleanUp}
       type={type}
       disabled={disabled || loading}
       aria-busy={loading}
