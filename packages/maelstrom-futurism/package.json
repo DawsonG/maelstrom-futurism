@@ -29,6 +29,11 @@
     "@maelstrom-futurism/table": "^0.11.4",
     "@maelstrom-futurism/tooltip": "^0.11.4"
   },
+  "peerDependencies": {
+    "@emotion/react": ">= 11.10.5",
+    "react": ">= 18.3.1",
+    "react-dom": ">= 18.3.1"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DawsonG/maelstrom-futurism.git",

@@ -26,17 +26,18 @@
   },
   "author": "Dawson Goodell <dawsong@osmstudios.com>",
   "homepage": "https://mf.osmstudios.com",
-  "license": "SEE LICENSE IN LICENSE.txt",
+  "license": "SEE LICENSE IN LICENSE.md",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DawsonG/maelstrom-futurism.git",
     "directory": "packages/form"
   },
   "dependencies": {
-    "@maelstrom-futurism/button": "../button",
-    "@maelstrom-futurism/core": "../core"
+    "@maelstrom-futurism/button": "^0.11.4",
+    "@maelstrom-futurism/core": "^0.11.4"
   },
-  "peerDependences": {
+  "peerDependencies": {
+    "@emotion/react": ">= 11.10.5",
     "react": ">= 18.3.1",
     "react-dom": ">= 18.3.1"
   },
