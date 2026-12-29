@@ -28,3 +28,15 @@ export const composeStyles = (
   const arr = Array.isArray(overrides) ? overrides : [overrides];
   return arr.reduce((acc, style) => css`${acc}${style}`, base);
 };
+
+/** Splits a component's `styles` override into the `css` and `style` props of
+ *  the element it targets. Emotion styles are composed onto `base`; a plain
+ *  object is applied inline, beneath the element's own `style` if given. */
+export const resolveStyles = (
+  base: SerializedStyles,
+  styles: StyleOverride | undefined,
+  style?: CSSProperties,
+): { css: SerializedStyles; style: CSSProperties | undefined } => {
+  if (isSerializedStyles(styles)) return { css: composeStyles(base, styles), style };
+  return { css: base, style: styles || style ? { ...styles, ...style } : undefined };
+};

@@ -1,15 +1,15 @@
 import {
-  type CSSProperties,
   type ImgHTMLAttributes,
   type MouseEventHandler,
   type ReactNode,
-  useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
 } from 'react';
 import ReactDOM from 'react-dom';
 import { css as emotionCss, keyframes } from '@emotion/react';
 import { EASE_FUNCTION } from '../motion';
-import { composeStyles, isSerializedStyles, type StyleOverride } from '../utils/composeStyles';
+import { resolveStyles, type StyleOverride } from '../utils/composeStyles';
 
 export type ZoomableImageProps = {
   /** Style override applied to the inline (non-zoomed) <img>. */
@@ -31,7 +31,13 @@ const overlayFadeIn = keyframes`
 const overlay = emotionCss`
   position: fixed;
   inset: 0;
-  z-index: var(--mf-z-top);
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,7 +62,6 @@ const closeButtonStyle = emotionCss`
   position: fixed;
   top: var(--mf-space-4);
   right: var(--mf-space-4);
-  z-index: var(--mf-z-top);
   font-size: 1.4rem;
   font-weight: 700;
   line-height: 1;
@@ -74,28 +79,24 @@ const closeButtonStyle = emotionCss`
 export const ZoomableImage = ({ styles, className, alt, onClick, ...rest }: ZoomableImageProps): ReactNode => {
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
+  const overlayRef = useRef<HTMLDialogElement>(null);
+
+  // A modal dialog sits in the browser's top layer, so the zoomed image also
+  // covers an open `Modal`.
+  useLayoutEffect(() => {
     if (!isOpen) return undefined;
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    const dialog = overlayRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
   }, [isOpen]);
 
-  const emotionStyle = styles && isSerializedStyles(styles) ? composeStyles(thumbnailStyle, styles) : thumbnailStyle;
-
-  const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
-
-  const mergedStyle = inlineStyle || rest.style ? { ...inlineStyle, ...rest.style } : undefined;
+  const resolvedStyles = resolveStyles(thumbnailStyle, styles, rest.style);
 
   return (
     <>
       <img
-        css={emotionStyle}
-        style={mergedStyle}
+        css={resolvedStyles.css}
         className={className}
         alt={alt}
         onClick={event => {
@@ -103,16 +104,23 @@ export const ZoomableImage = ({ styles, className, alt, onClick, ...rest }: Zoom
           if (!event.defaultPrevented) setIsOpen(true);
         }}
         {...rest}
+        style={resolvedStyles.style}
       />
 
       {isOpen &&
         ReactDOM.createPortal(
-          <div css={overlay} onClick={() => setIsOpen(false)}>
+          <dialog
+            ref={overlayRef}
+            css={overlay}
+            aria-label={alt || 'Zoomed image'}
+            onClick={() => setIsOpen(false)}
+            onCancel={() => setIsOpen(false)}
+          >
             <button type="button" css={closeButtonStyle} aria-label="Close" onClick={() => setIsOpen(false)}>
               <span aria-hidden="true">&times;</span>
             </button>
             <img css={fullImageStyle} src={rest.src} alt={alt} />
-          </div>,
+          </dialog>,
           document.body,
         )}
     </>

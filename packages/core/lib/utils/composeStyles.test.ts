@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { describe, expect, test } from 'vitest';
-import { composeStyles, isSerializedStyles } from './composeStyles';
+import { composeStyles, isSerializedStyles, resolveStyles } from './composeStyles';
 
 // ---------------------------------------------------------------------------
 // isSerializedStyles
@@ -140,5 +140,26 @@ describe('composeStyles', () => {
       const result2 = composeStyles(base, override);
       expect(result1.name).toBe(result2.name);
     });
+  });
+});
+
+describe('resolveStyles', () => {
+  const base = css`color: blue;`;
+
+  test('composes Emotion styles onto the base and leaves the inline style alone', () => {
+    const result = resolveStyles(base, css`color: red;`, { margin: 1 });
+    expect(result.css.styles).toMatch(/blue[\s\S]*red/);
+    expect(result.style).toEqual({ margin: 1 });
+  });
+
+  test('applies a plain object inline, beneath the inline style', () => {
+    expect(resolveStyles(base, { margin: 2, padding: 2 }, { margin: 1 })).toEqual({
+      css: base,
+      style: { margin: 1, padding: 2 },
+    });
+  });
+
+  test('adds nothing without overrides', () => {
+    expect(resolveStyles(base, undefined)).toEqual({ css: base, style: undefined });
   });
 });

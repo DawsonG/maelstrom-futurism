@@ -3,49 +3,42 @@ import { EASE_FUNCTION } from '@maelstrom-futurism/core';
 
 import type { Placement } from './Modal';
 
-export const modalOverlay = css`
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: var(--mf-z-high);
-  width: 100vw;
-  height: 100vh;
-  background-color: var(--mf-background);
-  opacity: 0.8;
-`;
-
-export const modalWrapper = css`
-  z-index: var(--mf-z-top);
-  overflow-x: hidden;
-  overflow-y: auto;
-  outline: 0;
-`;
-
 const modalEnter = keyframes`
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.95);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
 `;
 
+// `display` overrides the browser hiding a dialog that isn't open yet: React
+// focuses an `autoFocus` child just before `showModal`, and hidden elements can't
+// take focus.
 export const modal = css`
-  z-index: var(--mf-z-top);
+  display: block;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: 85%;
+  max-height: calc(100dvh - 3.5rem);
+  min-height: 200px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 0.75rem;
+  border: none;
+  border-radius: var(--mf-radius-card);
   background: var(--mf-content);
   color: var(--mf-text);
-  border-radius: var(--mf-radius-card);
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  margin: 1.75rem auto;
-  max-width: 85%;
-  min-height: 200px;
-  padding: 1rem 0.75rem;
   animation: ${modalEnter} var(--mf-dur-normal) ${EASE_FUNCTION};
+
+  &::backdrop {
+    background-color: var(--mf-background);
+    opacity: 0.8;
+  }
 `;
 
 const drawerSlideIn: Record<Placement, ReturnType<typeof keyframes>> = {
@@ -57,41 +50,31 @@ const drawerSlideIn: Record<Placement, ReturnType<typeof keyframes>> = {
 
 const drawerPlacement: Record<Placement, SerializedStyles> = {
   left: css`
-    top: 0;
-    left: 0;
-    height: 100vh;
+    inset: 0 auto 0 0;
+    height: 100dvh;
     max-width: 400px;
   `,
   right: css`
-    top: 0;
-    right: 0;
-    height: 100vh;
+    inset: 0 0 0 auto;
+    height: 100dvh;
     max-width: 400px;
   `,
   top: css`
-    top: 0;
-    left: 0;
-    width: 100vw;
-    max-width: 100vw;
+    inset: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
   `,
   bottom: css`
-    bottom: 0;
-    left: 0;
-    width: 100vw;
-    max-width: 100vw;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
   `,
 };
 
 export const getDrawerStyle = (placement: Placement): SerializedStyles => css`
-  position: fixed;
-  top: auto;
-  right: auto;
-  bottom: auto;
-  left: auto;
-  transform: none;
-  border-radius: 0;
   margin: 0;
-  overflow-y: auto;
+  max-height: 100dvh;
+  border-radius: 0;
   ${drawerPlacement[placement]}
   animation: ${drawerSlideIn[placement]} var(--mf-dur-normal) ${EASE_FUNCTION};
 `;
@@ -106,6 +89,19 @@ export const modalHeader = css`
     text-transform: uppercase;
     flex-grow: 1;
   }
+`;
+
+export const modalFooter = css`
+  position: sticky;
+  bottom: -1rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin: 1rem -0.75rem -1rem;
+  padding: 0.75rem;
+  border-top: var(--mf-border-width-thin) solid var(--mf-border-accent);
+  background: var(--mf-content);
 `;
 
 export const modalCloseButton = css`
