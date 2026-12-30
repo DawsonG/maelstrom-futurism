@@ -25,6 +25,27 @@ const keyMap: Record<'bg' | 'w' | 'h' | 'm' | 'p', keyof BaseStyles> = {
   p: 'padding',
 };
 
+const STYLE_KEYS = [
+  'border',
+  'bg',
+  'background',
+  'p',
+  'padding',
+  'm',
+  'margin',
+  'w',
+  'width',
+  'h',
+  'height',
+] as const satisfies (keyof BaseStyles)[];
+
+/** Removes the style props so they aren't rendered as DOM attributes. */
+export const omitStyleProps = <T extends BaseStyles>(props: T): Omit<T, (typeof STYLE_KEYS)[number]> => {
+  const rest = { ...props };
+  for (const key of STYLE_KEYS) delete rest[key];
+  return rest;
+};
+
 export const constructStyles = (styles: BaseStyles) => {
   const boxStyle = {} as Partial<BaseStyles>;
 

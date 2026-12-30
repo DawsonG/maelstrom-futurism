@@ -1,7 +1,7 @@
-import { type CSSProperties, type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
 import { css as emotionCss } from '@emotion/react';
-import { composeStyles, isSerializedStyles } from '../utils/composeStyles';
-import { constructStyles, type BaseStyles } from '../styleSystem';
+import { resolveStyles } from '../utils/composeStyles';
+import { constructStyles, omitStyleProps, type BaseStyles } from '../styleSystem';
 
 export type BoxProps = {
   children?: ReactNode;
@@ -24,7 +24,7 @@ const sentinelStyle = emotionCss`
 
 const Box = (props: BoxProps): ReactNode => {
   const resolved = constructStyles(props);
-  const { styles, children, sticky, stickyOffset = '0px', ...rest } = props;
+  const { styles, children, sticky, stickyOffset = '0px', ...rest } = omitStyleProps(props);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [isStuck, setIsStuck] = useState(false);
@@ -44,6 +44,7 @@ const Box = (props: BoxProps): ReactNode => {
   const boxBase = emotionCss`
     width: ${resolved.width || '100%'};
     ${resolved.height && `height: ${resolved.height};`}
+    ${resolved.padding && `padding: ${resolved.padding};`}
     ${resolved.margin && `margin: ${resolved.margin};`}
     ${resolved.background && `background: ${resolved.background};`}
     ${resolved.border && `border: ${resolved.border};`}
@@ -59,16 +60,12 @@ const Box = (props: BoxProps): ReactNode => {
     }
   `;
 
-  const emotionStyle = styles && isSerializedStyles(styles) ? composeStyles(boxBase, styles) : boxBase;
-
-  const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
-
-  const mergedStyle = inlineStyle || rest.style ? { ...inlineStyle, ...rest.style } : undefined;
+  const resolvedStyles = resolveStyles(boxBase, styles, rest.style);
 
   return (
     <>
       {sticky && <div ref={sentinelRef} css={sentinelStyle} />}
-      <div css={emotionStyle} {...rest} style={mergedStyle} data-stuck={sticky ? isStuck : undefined}>
+      <div css={resolvedStyles.css} {...rest} style={resolvedStyles.style} data-stuck={sticky ? isStuck : undefined}>
         {children}
       </div>
     </>

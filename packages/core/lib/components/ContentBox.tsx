@@ -1,8 +1,9 @@
-import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
-import { css as emotionCss, type SerializedStyles } from '@emotion/react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { css as emotionCss } from '@emotion/react';
 
 import Box, { type BoxProps } from './Box';
-import { composeStyles, isSerializedStyles } from '../utils/composeStyles';
+import { constructStyles, omitStyleProps } from '../styleSystem';
+import { composeStyles, resolveStyles } from '../utils/composeStyles';
 
 type Variant = 'alert' | 'info' | 'error' | 'warning' | 'normal' | 'success';
 
@@ -74,23 +75,19 @@ const getColors = (bg?: string, border?: string, variant?: Variant) => {
   }
 };
 
-const ContentBox = ({
-  background,
-  border,
-  children,
-  variant,
-  clampLines,
-  styles: consumerStyles,
-  ...rest
-}: ContentBoxProps): ReactNode => {
-  const bgColors = getColors(background, border, variant);
-  const layoutStyles = emotionCss`
-    padding: 0.75rem;
-    margin-bottom: 0.25rem;
-  `;
+const ContentBox = (props: ContentBoxProps): ReactNode => {
+  const { background, border, width, height, padding = '0.75rem', margin = '0 0 0.25rem' } = constructStyles(props);
+  const { children, variant, clampLines, styles, style, ...rest } = omitStyleProps(props);
 
-  // ContentBox's own base: variant colors then layout (layout wins on conflicts)
-  const internalBase = composeStyles(bgColors, layoutStyles);
+  // Variant colors, then layout (layout wins on conflicts).
+  const base = composeStyles(
+    getColors(background, border, variant),
+    emotionCss`
+      padding: ${padding};
+      margin: ${margin};
+    `,
+  );
+  const resolvedStyles = resolveStyles(base, styles, style);
 
   const contentRef = useRef<HTMLDivElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -117,24 +114,8 @@ const ContentBox = ({
     children
   );
 
-  if (consumerStyles && !isSerializedStyles(consumerStyles)) {
-    // CSSProperties: keep Emotion class intact, apply override as inline style
-    // so it beats the class without disturbing the Emotion composition chain.
-    return (
-      <Box styles={internalBase} {...rest} style={{ ...(consumerStyles as CSSProperties), ...rest.style }}>
-        {content}
-      </Box>
-    );
-  }
-
-  // SerializedStyles (or no override): compose on top of internal base,
-  // then pass to Box which further prepends its own boxBase.
-  const boxStyles = consumerStyles
-    ? composeStyles(internalBase, consumerStyles as SerializedStyles | SerializedStyles[])
-    : internalBase;
-
   return (
-    <Box styles={boxStyles} {...rest}>
+    <Box {...rest} width={width} height={height} styles={resolvedStyles.css} style={resolvedStyles.style}>
       {content}
     </Box>
   );
