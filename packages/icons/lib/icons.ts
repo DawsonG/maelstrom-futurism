@@ -17,6 +17,14 @@ import Search from '../assets/search.svg';
 import Upload from '../assets/upload.svg';
 import Sun from '../assets/sun.svg';
 import ShoppingCart from '../assets/shopping-cart.svg';
+import Alert from '../assets/alert.svg';
+import Check from '../assets/check.svg';
+import Close from '../assets/close.svg';
+import Edit from '../assets/edit.svg';
+import Eye from '../assets/eye.svg';
+import EyeOff from '../assets/eye-off.svg';
+import Info from '../assets/info.svg';
+import Trash from '../assets/trash.svg';
 
 export const icons = {
   Add,
@@ -38,4 +46,12 @@ export const icons = {
   Upload,
   Sun,
   ShoppingCart,
+  Alert,
+  Check,
+  Close,
+  Edit,
+  Eye,
+  EyeOff,
+  Info,
+  Trash,
 };

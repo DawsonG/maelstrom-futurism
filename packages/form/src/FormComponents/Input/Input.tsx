@@ -1,5 +1,6 @@
 import React, { type HTMLInputTypeAttribute, useEffect, useRef, useState } from 'react';
 import { resolveStyles, type StyleOverride } from '@maelstrom-futurism/core';
+import { Icon } from '@maelstrom-futurism/icons';
 
 import {
   outsideContainer,
@@ -263,7 +264,7 @@ const Input = React.forwardRef(
           aria-label={passwordVisible ? 'Hide password' : 'Show password'}
           onClick={() => setPasswordVisible(v => !v)}
         >
-          <span aria-hidden="true">{passwordVisible ? '︶' : '👁'}</span>
+          <Icon icon={passwordVisible ? 'EyeOff' : 'Eye'} size={20} aria-hidden="true" />
         </button>
       ));
 

@@ -35,7 +35,8 @@
   },
   "dependencies": {
     "@maelstrom-futurism/button": "^0.11.4",
-    "@maelstrom-futurism/core": "^0.11.4"
+    "@maelstrom-futurism/core": "^0.11.4",
+    "@maelstrom-futurism/icons": "^0.11.4"
   },
   "peerDependencies": {
     "@emotion/react": ">= 11.10.5",
