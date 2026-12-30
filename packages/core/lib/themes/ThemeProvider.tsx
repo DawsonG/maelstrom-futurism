@@ -1,4 +1,4 @@
-import { type ReactNode, createContext, useContext, useState, useEffect } from 'react';
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Global, css } from '@emotion/react';
 
 import type Theme from './theme';
@@ -10,8 +10,10 @@ export const useTheme = () => useContext(ThemeContext);
 
 const THEME_TOGGLE_STORAGE_KEY = 'mf-color-scheme';
 
+type Scheme = 'dark' | 'light';
+
 interface ThemeToggleContextValue {
-  colorScheme: 'dark' | 'light';
+  colorScheme: Scheme;
   toggle: () => void;
   hasDarkTheme: boolean;
 }
@@ -19,9 +21,10 @@ interface ThemeToggleContextValue {
 const ThemeToggleContext = createContext<ThemeToggleContextValue | undefined>(undefined);
 
 /** Returns the active color scheme and a function to flip it. The choice is
- *  persisted to localStorage and read back on mount, overriding
- *  `prefers-color-scheme`. Requires a `darkTheme` to be passed to the
- *  enclosing `ThemeProvider` — throws otherwise. */
+ *  persisted to localStorage, shared with other tabs, and read back on mount,
+ *  overriding `prefers-color-scheme` and the provider's initial `colorScheme`.
+ *  Requires a `darkTheme` to be passed to the enclosing `ThemeProvider` —
+ *  throws otherwise. */
 export const useThemeToggle = (): ThemeToggleContextValue => {
   const context = useContext(ThemeToggleContext);
   if (!context) {
@@ -33,69 +36,42 @@ export const useThemeToggle = (): ThemeToggleContextValue => {
   return context;
 };
 
-const readStoredScheme = (): 'dark' | 'light' | null => {
-  if (typeof window === 'undefined') return null;
-  const stored = window.localStorage.getItem(THEME_TOGGLE_STORAGE_KEY);
-  return stored === 'dark' || stored === 'light' ? stored : null;
+// Storage can be missing (SSR) or throw on access (sandboxed iframes, blocked
+// cookies), so the choice then lasts only as long as the page.
+const readStoredScheme = (): Scheme | null => {
+  try {
+    const stored = window.localStorage.getItem(THEME_TOGGLE_STORAGE_KEY);
+    return stored === 'dark' || stored === 'light' ? stored : null;
+  } catch {
+    return null;
+  }
 };
 
-const systemPrefersDark = (): boolean =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+const writeStoredScheme = (scheme: Scheme | null): void => {
+  try {
+    if (scheme) window.localStorage.setItem(THEME_TOGGLE_STORAGE_KEY, scheme);
+    else window.localStorage.removeItem(THEME_TOGGLE_STORAGE_KEY);
+  } catch {
+    // Not persisted; the in-memory choice still applies.
+  }
+};
+
+const darkSchemeQuery = (): MediaQueryList | null =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null;
 
 interface ThemeProviderProps {
   theme: Theme;
   darkTheme?: Theme;
+  /** 'auto' follows `prefers-color-scheme`. A choice saved by `useThemeToggle`
+   *  wins on load; changing this prop while mounted applies it and clears
+   *  that saved choice. */
   colorScheme?: 'light' | 'dark' | 'auto';
   children: ReactNode;
 }
 
-export const ThemeProvider = ({ theme, darkTheme, colorScheme = 'auto', children }: ThemeProviderProps): ReactNode => {
-  const [storedScheme, setStoredScheme] = useState<'dark' | 'light' | null>(() => readStoredScheme());
-  const [colorSchemeActual, setColorSchemeActual] = useState<'dark' | 'light'>(() => {
-    if (!darkTheme) return 'light';
-    if (storedScheme) return storedScheme;
-    if (colorScheme !== 'auto') return colorScheme;
-    return systemPrefersDark() ? 'dark' : 'light';
-  });
-
-  useEffect(() => {
-    if (!darkTheme) {
-      // no dark theme is available so we'll have to use the light theme
-      setColorSchemeActual('light');
-      return;
-    }
-
-    if (storedScheme) {
-      // a choice was persisted via useThemeToggle, it takes priority
-      setColorSchemeActual(storedScheme);
-      return;
-    }
-
-    if (colorScheme !== 'auto') {
-      // color scheme has been manaully set, pass it on
-      setColorSchemeActual(colorScheme);
-      return;
-    }
-
-    // calculate based on browser settings
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e: MediaQueryListEvent) => setColorSchemeActual(e.matches ? 'dark' : 'light');
-
-    mq.addEventListener('change', handler);
-    setColorSchemeActual(mq.matches ? 'dark' : 'light');
-    return () => mq.removeEventListener('change', handler);
-  }, [darkTheme, colorScheme, storedScheme]);
-
-  const toggleColorScheme = () => {
-    const next = colorSchemeActual === 'dark' ? 'light' : 'dark';
-    window.localStorage.setItem(THEME_TOGGLE_STORAGE_KEY, next);
-    setStoredScheme(next);
-    setColorSchemeActual(next);
-  };
-
-  const themeValue = colorSchemeActual === 'dark' && darkTheme ? darkTheme : theme;
-
-  const globalStyles = css`
+const buildGlobalStyles = (themeValue: Theme) => css`
         :root {
             /* Semantic colors */
             --mf-background:    ${themeValue.color('background')};
@@ -315,11 +291,57 @@ export const ThemeProvider = ({ theme, darkTheme, colorScheme = 'auto', children
         }
     `;
 
-  const toggleContextValue: ThemeToggleContextValue = {
-    colorScheme: colorSchemeActual,
-    toggle: toggleColorScheme,
-    hasDarkTheme: !!darkTheme,
-  };
+export const ThemeProvider = ({ theme, darkTheme, colorScheme = 'auto', children }: ThemeProviderProps): ReactNode => {
+  const [storedScheme, setStoredScheme] = useState(readStoredScheme);
+  const [prefersDark, setPrefersDark] = useState(() => darkSchemeQuery()?.matches ?? false);
+
+  useEffect(() => {
+    const query = darkSchemeQuery();
+    if (!query) return undefined;
+
+    const handleChange = (event: MediaQueryListEvent) => setPrefersDark(event.matches);
+    query.addEventListener('change', handleChange);
+    setPrefersDark(query.matches);
+    return () => query.removeEventListener('change', handleChange);
+  }, []);
+
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === THEME_TOGGLE_STORAGE_KEY || event.key === null) setStoredScheme(readStoredScheme());
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  const [renderedColorScheme, setRenderedColorScheme] = useState(colorScheme);
+  if (colorScheme !== renderedColorScheme) {
+    setRenderedColorScheme(colorScheme);
+    setStoredScheme(null);
+  }
+
+  const committedColorScheme = useRef(colorScheme);
+  useEffect(() => {
+    if (committedColorScheme.current === colorScheme) return;
+    committedColorScheme.current = colorScheme;
+    writeStoredScheme(null);
+  }, [colorScheme]);
+
+  const preferredScheme: Scheme = colorScheme === 'auto' ? (prefersDark ? 'dark' : 'light') : colorScheme;
+  const colorSchemeActual: Scheme = darkTheme ? (storedScheme ?? preferredScheme) : 'light';
+
+  const toggle = useCallback(() => {
+    const next = colorSchemeActual === 'dark' ? 'light' : 'dark';
+    writeStoredScheme(next);
+    setStoredScheme(next);
+  }, [colorSchemeActual]);
+
+  const themeValue = colorSchemeActual === 'dark' && darkTheme ? darkTheme : theme;
+  const globalStyles = useMemo(() => buildGlobalStyles(themeValue), [themeValue]);
+
+  const toggleContextValue = useMemo<ThemeToggleContextValue>(
+    () => ({ colorScheme: colorSchemeActual, toggle, hasDarkTheme: !!darkTheme }),
+    [colorSchemeActual, toggle, darkTheme],
+  );
 
   return (
     <ThemeToggleContext.Provider value={toggleContextValue}>

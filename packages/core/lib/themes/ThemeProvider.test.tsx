@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ThemeProvider, createTheme, useThemeToggle } from '.';
 
@@ -21,7 +21,10 @@ beforeEach(() => {
   }));
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 const Scheme = () => <span data-testid="scheme">{useThemeToggle().colorScheme}</span>;
 const light = createTheme('nordLight', { fonts: { sans: 'Comic Sans MS' } });
@@ -48,4 +51,96 @@ test('body text uses the themed sans font', () => {
   );
   const css = [...document.querySelectorAll('style')].map(style => style.textContent).join('');
   expect(css).toMatch(/body\s*{[^}]*font-family:\s*var\(--mf-font-sans\)/);
+});
+
+const Toggle = () => {
+  const { colorScheme, toggle } = useThemeToggle();
+  return (
+    <button type="button" onClick={toggle}>
+      {colorScheme}
+    </button>
+  );
+};
+
+const scheme = () => screen.getByRole('button').textContent;
+
+test('works where storage throws, keeping the choice for the page', () => {
+  vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+    throw new DOMException('The operation is insecure.', 'SecurityError');
+  });
+  render(
+    <ThemeProvider theme={light} darkTheme={dark}>
+      <Toggle />
+    </ThemeProvider>,
+  );
+  expect(scheme()).toBe('light');
+  fireEvent.click(screen.getByRole('button'));
+  expect(scheme()).toBe('dark');
+});
+
+test('works without matchMedia', () => {
+  vi.stubGlobal('matchMedia', undefined);
+  render(
+    <ThemeProvider theme={light} darkTheme={dark}>
+      <Toggle />
+    </ThemeProvider>,
+  );
+  expect(scheme()).toBe('light');
+});
+
+test('a saved choice wins on load, and a later colorScheme change wins over it', () => {
+  localStorage.setItem('mf-color-scheme', 'light');
+  const { rerender } = render(
+    <ThemeProvider theme={light} darkTheme={dark} colorScheme="dark">
+      <Toggle />
+    </ThemeProvider>,
+  );
+  expect(scheme()).toBe('light');
+
+  rerender(
+    <ThemeProvider theme={light} darkTheme={dark} colorScheme="light">
+      <Toggle />
+    </ThemeProvider>,
+  );
+  rerender(
+    <ThemeProvider theme={light} darkTheme={dark} colorScheme="dark">
+      <Toggle />
+    </ThemeProvider>,
+  );
+  expect(scheme()).toBe('dark');
+  expect(localStorage.getItem('mf-color-scheme')).toBeNull();
+});
+
+test('follows a choice made in another tab', () => {
+  render(
+    <ThemeProvider theme={light} darkTheme={dark}>
+      <Toggle />
+    </ThemeProvider>,
+  );
+  localStorage.setItem('mf-color-scheme', 'dark');
+  act(() => {
+    window.dispatchEvent(new StorageEvent('storage', { key: 'mf-color-scheme', newValue: 'dark' }));
+  });
+  expect(scheme()).toBe('dark');
+});
+
+const seen: unknown[] = [];
+const Spy = () => {
+  seen.push(useThemeToggle());
+  return null;
+};
+
+test('keeps the toggle context and global styles between renders with the same props', () => {
+  seen.length = 0;
+  const tree = (label: string) => (
+    <ThemeProvider theme={light} darkTheme={dark}>
+      <Spy />
+      {label}
+    </ThemeProvider>
+  );
+  const { rerender } = render(tree('a'));
+  const styleCount = document.querySelectorAll('style').length;
+  rerender(tree('b'));
+  expect(seen[seen.length - 1]).toBe(seen[0]);
+  expect(document.querySelectorAll('style').length).toBe(styleCount);
 });
