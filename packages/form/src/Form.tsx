@@ -6,7 +6,7 @@ import { Input, TextArea } from './FormComponents/Input';
 import { Select } from './FormComponents/Select';
 
 /** Fields that can show an error returned by `onSubmitAjax`. */
-const FIELD_TYPES: unknown[] = [Input, TextArea, Select, Combobox];
+const FIELD_TYPES: React.ReactElement['type'][] = [Input, TextArea, Select, Combobox];
 
 export interface AjaxFieldErrors {
   [fieldName: string]: string;
