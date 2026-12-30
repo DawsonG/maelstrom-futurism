@@ -4,6 +4,7 @@ import { Button, ButtonGroup, Dropdown, DropdownButton } from '@maelstrom-futuri
 import { Container } from '@maelstrom-futurism/layout';
 import CodeView from '../components/CodeView';
 
+const rowStyle = css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' });
 const rightAlignStyle = css({ display: 'flex', justifyContent: 'flex-end' });
 const dropdownTriggerStyle = css({
   padding: 0,
@@ -51,7 +52,7 @@ const Buttons = () => {
 <Button variant="link">Link</Button>`}
       </CodeView>
 
-      <div>
+      <div className={rowStyle}>
         <Button variant="primary">Primary</Button>
         <Button variant="secondary">Secondary</Button>
         <Button variant="cancel">Cancel</Button>
@@ -69,7 +70,7 @@ const Buttons = () => {
 <Button size="xl">Very Large [xl]</Button>`}
       </CodeView>
 
-      <div>
+      <div className={rowStyle}>
         <Button size="xs">Very Small [xs]</Button>
         <Button size="sm">Small [sm]</Button>
         <Button size="md">Medium/Normal [md]</Button>

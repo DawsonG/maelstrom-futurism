@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { forwardRef } from 'react';
 import { css } from '@emotion/react';
-import { composeStyles, isSerializedStyles } from '@maelstrom-futurism/core';
+import { resolveStyles } from '@maelstrom-futurism/core';
 import { spinnerStyle } from './Button.styles';
 import type { ButtonProps } from './types';
 
@@ -31,38 +31,40 @@ const linkButtonBase = css`
   }
 `;
 
-const LinkButton = ({
-  children,
-  onClick,
-  type = 'button',
-  disabled = false,
-  loading = false,
-  styles,
-  style,
-  variant: _variant,
-  size: _size,
-  outline: _outline,
-  ...rest
-}: ButtonProps): ReactNode => {
-  const emotionStyle = styles && isSerializedStyles(styles) ? composeStyles(linkButtonBase, styles) : linkButtonBase;
+const LinkButton = forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      children,
+      onClick,
+      type = 'button',
+      disabled = false,
+      loading = false,
+      styles,
+      style,
+      variant: _variant,
+      size: _size,
+      outline: _outline,
+      ...rest
+    },
+    ref,
+  ) => {
+    const resolvedStyles = resolveStyles(linkButtonBase, styles, style);
 
-  const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
-
-  const mergedStyle = inlineStyle || style ? { ...inlineStyle, ...style } : undefined;
-
-  return (
-    <button
-      css={emotionStyle}
-      style={mergedStyle}
-      onClick={onClick}
-      type={type}
-      disabled={disabled || loading}
-      aria-busy={loading}
-      {...rest}
-    >
-      {loading ? <span css={spinnerStyle} aria-hidden="true" /> : children}
-    </button>
-  );
-};
+    return (
+      <button
+        ref={ref}
+        css={resolvedStyles.css}
+        style={resolvedStyles.style}
+        onClick={onClick}
+        type={type}
+        disabled={disabled || loading}
+        aria-busy={loading}
+        {...rest}
+      >
+        {loading ? <span css={spinnerStyle} aria-hidden="true" /> : children}
+      </button>
+    );
+  },
+);
 
 export default LinkButton;

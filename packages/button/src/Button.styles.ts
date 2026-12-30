@@ -9,7 +9,7 @@ export const ripple: SerializedStyles = keyframes`
 
 export const buttonStyle = css`
   cursor: pointer;
-  margin: 6px 5px 0px 0px;
+  margin: 0;
   border: none;
 
   position: relative;
@@ -72,18 +72,14 @@ export const buttonGroupStyle = css`
   & button:first-of-type {
     border-top-right-radius: 0px;
     border-bottom-right-radius: 0px;
-    margin-right: 0;
   }
 
   & button:not(:first-of-type):not(:last-child) {
     border-radius: 0px;
-    margin-left: 0;
-    margin-right: 0;
   }
 
   & button:last-of-type {
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;
-    margin-left: 0;
   }
 `;

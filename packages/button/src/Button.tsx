@@ -1,6 +1,6 @@
 import type React from 'react';
-import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
-import { composeStyles, debounce, isSerializedStyles } from '@maelstrom-futurism/core';
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { debounce, resolveStyles } from '@maelstrom-futurism/core';
 import { css as emotionCss } from '@emotion/react';
 
 import { buttonStyle, spinnerStyle } from './Button.styles';
@@ -43,36 +43,41 @@ const getVariantStyle = (variant: ButtonVariant, outlineProp: boolean) => {
   `;
 };
 
-const StandardButton = ({
-  children,
-  onClick,
-  onMouseDown,
-  onMouseUp,
-  size = 'md',
-  variant = 'secondary',
-  outline,
-  type = 'button',
-  disabled = false,
-  loading = false,
-  styles,
-  style,
-  ...rest
-}: ButtonProps): ReactNode => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const lastKnownWidth = useRef<number | undefined>(undefined);
-  const [preservedWidth, setPreservedWidth] = useState<number | undefined>(undefined);
+const StandardButton = forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
+      children,
+      onClick,
+      onMouseDown,
+      onMouseUp,
+      size = 'md',
+      variant = 'secondary',
+      outline,
+      type = 'button',
+      disabled = false,
+      loading = false,
+      styles,
+      style,
+      ...rest
+    },
+    ref,
+  ) => {
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    useImperativeHandle(ref, () => buttonRef.current as HTMLButtonElement);
+    const lastKnownWidth = useRef<number | undefined>(undefined);
+    const [preservedWidth, setPreservedWidth] = useState<number | undefined>(undefined);
 
-  useLayoutEffect(() => {
-    if (!loading && buttonRef.current) {
-      lastKnownWidth.current = buttonRef.current.offsetWidth;
-    }
-  });
+    useLayoutEffect(() => {
+      if (!loading && buttonRef.current) {
+        lastKnownWidth.current = buttonRef.current.offsetWidth;
+      }
+    });
 
-  useLayoutEffect(() => {
-    setPreservedWidth(loading ? lastKnownWidth.current : undefined);
-  }, [loading]);
+    useLayoutEffect(() => {
+      setPreservedWidth(loading ? lastKnownWidth.current : undefined);
+    }, [loading]);
 
-  const buttonBase = emotionCss`
+    const buttonBase = emotionCss`
     ${buttonStyle}
     border-radius: var(--mf-radius-button);
     ${getVariantStyle(variant, !!outline)}
@@ -80,61 +85,59 @@ const StandardButton = ({
     ${preservedWidth !== undefined && `min-width: ${preservedWidth}px;`}
   `;
 
-  const emotionStyle = styles && isSerializedStyles(styles) ? composeStyles(buttonBase, styles) : buttonBase;
+    const resolvedStyles = resolveStyles(buttonBase, styles, style);
 
-  const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
+    const addRipple = (e: React.MouseEvent) => {
+      if (!buttonRef.current) return;
 
-  const mergedStyle = inlineStyle || style ? { ...inlineStyle, ...style } : undefined;
+      const rippleContainer = buttonRef.current.querySelector('div.rippleContainer');
+      if (!rippleContainer) return;
 
-  const addRipple = (e: React.MouseEvent) => {
-    if (!buttonRef.current) return;
+      const rippleSize = buttonRef.current.offsetWidth;
+      const pos = buttonRef.current.getBoundingClientRect();
 
-    const rippleContainer = buttonRef.current.querySelector('div.rippleContainer');
-    if (!rippleContainer) return;
+      const rippler = document.createElement('span');
+      const x = e.clientX - pos.left - rippleSize / 2;
+      const y = e.clientY - pos.top - rippleSize / 2;
+      rippleContainer.appendChild(rippler);
+      rippler.setAttribute('style', `top: ${y}px; left: ${x}px; height: ${rippleSize}px; width: ${rippleSize}px;`);
+    };
 
-    const rippleSize = buttonRef.current.offsetWidth;
-    const pos = buttonRef.current.getBoundingClientRect();
+    const [cleanUp] = useState(() =>
+      debounce(() => {
+        const rippleContainer = buttonRef.current?.querySelector('div.rippleContainer');
+        if (rippleContainer) rippleContainer.innerHTML = '';
+      }, 1500),
+    );
 
-    const rippler = document.createElement('span');
-    const x = e.pageX - pos.left - rippleSize / 2;
-    const y = e.pageY - pos.top - rippleSize / 2;
-    rippleContainer.appendChild(rippler);
-    rippler.setAttribute('style', `top: ${y}px; left: ${x}px; height: ${rippleSize}px; width: ${rippleSize}px;`);
-  };
+    return (
+      <button
+        css={resolvedStyles.css}
+        style={resolvedStyles.style}
+        onClick={onClick}
+        ref={buttonRef}
+        onMouseDown={event => {
+          addRipple(event);
+          onMouseDown?.(event);
+        }}
+        onMouseUp={event => {
+          cleanUp();
+          onMouseUp?.(event);
+        }}
+        type={type}
+        disabled={disabled || loading}
+        aria-busy={loading}
+        {...rest}
+      >
+        {loading ? <span css={spinnerStyle} aria-hidden="true" /> : children}
+        <div className="rippleContainer" />
+      </button>
+    );
+  },
+);
 
-  const [cleanUp] = useState(() =>
-    debounce(() => {
-      const rippleContainer = buttonRef.current?.querySelector('div.rippleContainer');
-      if (rippleContainer) rippleContainer.innerHTML = '';
-    }, 1500),
-  );
-
-  return (
-    <button
-      css={emotionStyle}
-      style={mergedStyle}
-      onClick={onClick}
-      ref={buttonRef}
-      onMouseDown={event => {
-        addRipple(event);
-        onMouseDown?.(event);
-      }}
-      onMouseUp={event => {
-        cleanUp();
-        onMouseUp?.(event);
-      }}
-      type={type}
-      disabled={disabled || loading}
-      aria-busy={loading}
-      {...rest}
-    >
-      {loading ? <span css={spinnerStyle} aria-hidden="true" /> : children}
-      <div className="rippleContainer" />
-    </button>
-  );
-};
-
-const Button = (props: ButtonProps): ReactNode =>
-  props.variant === 'link' ? <LinkButton {...props} /> : <StandardButton {...props} />;
+const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) =>
+  props.variant === 'link' ? <LinkButton {...props} ref={ref} /> : <StandardButton {...props} ref={ref} />,
+);
 
 export default Button;
