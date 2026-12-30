@@ -18,6 +18,17 @@ describe('syncInternalDependencies', () => {
     });
   });
 
+  test('also moves internal peer and dev dependencies', () => {
+    const pkg = {
+      peerDependencies: { '@maelstrom-futurism/core': '>= 0.11.0', react: '>= 18.3.1' },
+      devDependencies: { '@maelstrom-futurism/icons': '^0.11.0', vitest: '^4.0.0' },
+    };
+
+    const synced = syncInternalDependencies(pkg, '0.12.0');
+    expect(synced.peerDependencies).toEqual({ '@maelstrom-futurism/core': '^0.12.0', react: '>= 18.3.1' });
+    expect(synced.devDependencies).toEqual({ '@maelstrom-futurism/icons': '^0.12.0', vitest: '^4.0.0' });
+  });
+
   test('leaves packages without dependencies alone', () => {
     expect(syncInternalDependencies({ name: 'x' }, '0.12.0')).toEqual({ name: 'x' });
   });
