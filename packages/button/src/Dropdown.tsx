@@ -52,7 +52,7 @@ const dropdownMenuStyle = (align: DropdownAlign) => emotionCss`
   position: absolute;
   top: 100%;
   ${align === 'right' ? 'right: 0;' : 'left: 0;'}
-  z-index: 10;
+  z-index: var(--mf-z-high);
   margin-top: 2px;
   min-width: 100%;
 `;
