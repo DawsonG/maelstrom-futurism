@@ -50,6 +50,12 @@ const filterOptions = (options: SelectOption[], text: string) => {
   return search ? options.filter(option => option.label.toLowerCase().includes(search)) : options;
 };
 
+/** The enabled option whose label is exactly the text, ignoring case and surrounding spaces. */
+const findExactMatch = (options: SelectOption[], text: string) => {
+  const search = text.trim().toLowerCase();
+  return search ? options.find(option => !option.disabled && option.label.trim().toLowerCase() === search) : undefined;
+};
+
 const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
   (
     {
@@ -182,11 +188,19 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
     const handleTyping = (text: string) => {
       setQuery(text);
       setIsOpen(true);
-      setActiveIndex(text.trim() ? filterOptions(options, text).findIndex(option => !option.disabled) : -1);
+      if (!text.trim()) {
+        setActiveIndex(-1);
+        return;
+      }
+      const filtered = filterOptions(options, text);
+      const exactMatch = findExactMatch(options, text);
+      setActiveIndex(exactMatch ? filtered.indexOf(exactMatch) : filtered.findIndex(option => !option.disabled));
     };
 
     const handleBlur: FocusEventHandler<HTMLInputElement> = event => {
-      if (query?.trim() === '') select('');
+      const exactMatch = findExactMatch(options, query ?? '');
+      if (exactMatch) select(exactMatch.value);
+      else if (query?.trim() === '') select('');
       close();
       onBlur?.(event);
     };

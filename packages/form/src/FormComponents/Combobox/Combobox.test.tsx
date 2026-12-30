@@ -101,6 +101,36 @@ describe('Combobox', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  test('typing an exact label, in any case, and leaving the field chooses that option', () => {
+    const { input, onChange, submitted } = setup({ defaultValue: 'pe' });
+    type(input, '  norway ');
+    fireEvent.blur(input);
+    expect(input.value).toBe('Norway');
+    expect(submitted()).toBe('no');
+    expect(onChange).toHaveBeenCalledWith('no');
+  });
+
+  test('a disabled option is not chosen by typing its label', () => {
+    const { input, submitted } = setup({ defaultValue: 'pe' });
+    type(input, 'Netherlands');
+    fireEvent.blur(input);
+    expect(input.value).toBe('Peru');
+    expect(submitted()).toBe('pe');
+  });
+
+  test('an exact label is highlighted ahead of earlier partial matches, and Enter chooses it', () => {
+    const { input, submitted } = setup({
+      options: [
+        { value: 'pie', label: 'Apple pie' },
+        { value: 'apple', label: 'Apple' },
+      ],
+    });
+    type(input, 'apple');
+    expect(active(input)).toBe('Apple');
+    press(input, 'Enter');
+    expect(submitted()).toBe('apple');
+  });
+
   test('emptying the text clears the choice', () => {
     const { input, onChange, submitted } = setup({ defaultValue: 'pe', required: true });
     type(input, '');
