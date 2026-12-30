@@ -93,11 +93,11 @@ describe('Modal', () => {
     expect(hide).not.toHaveBeenCalled();
 
     fireEvent.mouseDown(screen.getByText('body'));
-    fireEvent.click(dialog, { clientX: 500 });
+    fireEvent.click(dialog);
     expect(hide).not.toHaveBeenCalled();
 
-    fireEvent.mouseDown(dialog, { clientX: 500 });
-    fireEvent.click(dialog, { clientX: 500 });
+    fireEvent.mouseDown(dialog);
+    fireEvent.click(dialog);
     expect(hide).toHaveBeenCalledOnce();
   });
 
@@ -137,7 +137,24 @@ describe('Modal', () => {
     });
     render(<Modal title="T" isShowing hide={() => {}} />);
     showModal.mockRestore();
-    expect(display).toBe('block');
+    expect(display).toBe('flex');
+  });
+
+  test('scrolls the dialog rather than the panel, so the panel never clips its content', () => {
+    render(
+      <Modal title="T" isShowing hide={() => {}} className="panel" styles={{ color: 'red' }}>
+        body
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog');
+    const panel = screen.getByText('body').closest('.panel') as HTMLElement;
+
+    expect(panel.parentElement).toBe(dialog);
+    expect(panel.style.color).toBe('red');
+    expect(getComputedStyle(dialog).overflowY).toBe('auto');
+    // jsdom reports properties that aren't set as '' rather than their initial value.
+    expect(['', 'visible']).toContain(getComputedStyle(panel).overflowY);
+    expect(['', 'none']).toContain(getComputedStyle(panel).maxHeight);
   });
 
   test('renders the footer slot', () => {

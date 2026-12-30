@@ -1,9 +1,9 @@
-import { type MouseEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { css, type SerializedStyles } from '@emotion/react';
 import { resolveStyles, type StyleOverride } from '@maelstrom-futurism/core';
 
-import { modal, modalHeader, modalFooter, modalCloseButton, getDrawerStyle } from './Modal.styles';
+import { drawerLayer, getDrawerStyle, layer, modal, modalCloseButton, modalFooter, modalHeader } from './Modal.styles';
 import { lockScroll } from './scrollLock';
 
 export type Sizes = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -45,11 +45,6 @@ export interface ModalProps {
   isShowing?: boolean | (() => void);
   hide: () => void;
 }
-
-const isOutside = (event: MouseEvent, element: HTMLElement) => {
-  const { left, right, top, bottom } = element.getBoundingClientRect();
-  return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
-};
 
 const ModalDialog = ({
   title,
@@ -98,9 +93,7 @@ const ModalDialog = ({
       role="dialog"
       aria-labelledby={title ? titleId : undefined}
       aria-label={title ? undefined : ariaLabel}
-      css={resolvedStyles.css}
-      style={resolvedStyles.style}
-      className={className}
+      css={[layer, variant === 'drawer' && drawerLayer]}
       onCancel={event => {
         // `cancel` also bubbles up from file inputs.
         if (event.target !== event.currentTarget) return;
@@ -111,31 +104,28 @@ const ModalDialog = ({
         // Closed by the browser or a `<form method="dialog">`, so sync the owner.
         if (event.target === event.currentTarget && !event.currentTarget.open) hide();
       }}
+      // The dialog itself only receives presses outside the panel.
       onMouseDown={event => {
-        pressStartedOnBackdrop.current = event.target === event.currentTarget && isOutside(event, event.currentTarget);
+        pressStartedOnBackdrop.current = event.target === event.currentTarget;
       }}
       onClick={event => {
-        if (
-          pressStartedOnBackdrop.current &&
-          event.target === event.currentTarget &&
-          isOutside(event, event.currentTarget)
-        ) {
-          hide();
-        }
+        if (pressStartedOnBackdrop.current && event.target === event.currentTarget) hide();
       }}
     >
-      <div css={modalHeader}>
-        <div className="title" id={titleId}>
-          {title}
+      <div css={resolvedStyles.css} style={resolvedStyles.style} className={className}>
+        <div css={modalHeader}>
+          <div className="title" id={titleId}>
+            {title}
+          </div>
+          <button type="button" css={modalCloseButton} aria-label="Close" onClick={hide}>
+            <span aria-hidden="true">&times;</span>
+          </button>
         </div>
-        <button type="button" css={modalCloseButton} aria-label="Close" onClick={hide}>
-          <span aria-hidden="true">&times;</span>
-        </button>
+
+        {children}
+
+        {footer && <footer css={modalFooter}>{footer}</footer>}
       </div>
-
-      {children}
-
-      {footer && <footer css={modalFooter}>{footer}</footer>}
     </dialog>
   );
 };

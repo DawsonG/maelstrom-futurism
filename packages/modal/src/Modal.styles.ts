@@ -14,31 +14,50 @@ const modalEnter = keyframes`
   }
 `;
 
+// The dialog is a full-screen layer that scrolls, so the panel inside it never
+// clips. Menus, lists and tooltips can extend past the panel's edges.
+//
 // `display` overrides the browser hiding a dialog that isn't open yet: React
 // focuses an `autoFocus` child just before `showModal`, and hidden elements can't
 // take focus.
-export const modal = css`
-  display: block;
+export const layer = css`
+  display: flex;
+  flex-direction: column;
   position: fixed;
   inset: 0;
-  margin: auto;
-  max-width: 85%;
-  max-height: calc(100dvh - 3.5rem);
-  min-height: 200px;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1.75rem 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1rem 0.75rem;
   border: none;
-  border-radius: var(--mf-radius-card);
-  background: var(--mf-content);
-  color: var(--mf-text);
-  animation: ${modalEnter} var(--mf-dur-normal) ${EASE_FUNCTION};
+  background: transparent;
 
   &::backdrop {
     background-color: var(--mf-background);
     opacity: 0.8;
   }
+`;
+
+export const drawerLayer = css`
+  padding: 0;
+`;
+
+export const modal = css`
+  position: relative;
+  flex: none;
+  margin: auto;
+  max-width: 85%;
+  min-height: 200px;
+  padding: 1rem 0.75rem;
+  border-radius: var(--mf-radius-card);
+  background: var(--mf-content);
+  color: var(--mf-text);
+  animation: ${modalEnter} var(--mf-dur-normal) ${EASE_FUNCTION};
 `;
 
 const drawerSlideIn: Record<Placement, ReturnType<typeof keyframes>> = {
@@ -50,22 +69,22 @@ const drawerSlideIn: Record<Placement, ReturnType<typeof keyframes>> = {
 
 const drawerPlacement: Record<Placement, SerializedStyles> = {
   left: css`
-    inset: 0 auto 0 0;
-    height: 100dvh;
+    flex-grow: 1;
+    margin-right: auto;
     max-width: 400px;
   `,
   right: css`
-    inset: 0 0 0 auto;
-    height: 100dvh;
+    flex-grow: 1;
+    margin-left: auto;
     max-width: 400px;
   `,
   top: css`
-    inset: 0 0 auto;
+    margin-bottom: auto;
     width: 100%;
     max-width: 100%;
   `,
   bottom: css`
-    inset: auto 0 0;
+    margin-top: auto;
     width: 100%;
     max-width: 100%;
   `,
@@ -73,7 +92,6 @@ const drawerPlacement: Record<Placement, SerializedStyles> = {
 
 export const getDrawerStyle = (placement: Placement): SerializedStyles => css`
   margin: 0;
-  max-height: 100dvh;
   border-radius: 0;
   ${drawerPlacement[placement]}
   animation: ${drawerSlideIn[placement]} var(--mf-dur-normal) ${EASE_FUNCTION};
@@ -93,7 +111,7 @@ export const modalHeader = css`
 
 export const modalFooter = css`
   position: sticky;
-  bottom: -1rem;
+  bottom: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
