@@ -11,3 +11,4 @@ storybook-static
 lerna-debug.log
 tmp/
 devdocs/
+todo.md
