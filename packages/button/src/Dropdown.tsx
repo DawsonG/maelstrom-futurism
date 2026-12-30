@@ -74,7 +74,10 @@ export const Dropdown = ({ trigger, children, align = 'left', className }: Dropd
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key !== 'Escape') return;
+      // Keeps an enclosing modal dialog from closing on the same key press.
+      event.preventDefault();
+      setIsOpen(false);
     };
 
     document.addEventListener('mousedown', handleClickOutside);
