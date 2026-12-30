@@ -12,15 +12,33 @@ export type BoxProps = {
 
   /** Offset from the top of the scroll container while stuck, and the
    *  distance from the top used to detect when the box becomes stuck.
+   *  Any CSS length, such as '1rem' or 'var(--mf-navbar-height)'.
    *  Defaults to '0px'. Only used when `sticky` is set. */
   stickyOffset?: string;
 } & BaseStyles &
   HTMLAttributes<HTMLDivElement>;
 
-const sentinelStyle = emotionCss`
+/** Raised by the offset, the sentinel leaves the scroll container's top edge
+ *  just as the box reaches `stickyOffset`, so the offset can be any CSS length
+ *  rather than the px or % that `rootMargin` accepts. */
+const sentinelStyle = (offset: string) => emotionCss`
+  position: relative;
+  top: calc(-1 * (${offset}));
   height: 1px;
   margin-bottom: -1px;
 `;
+
+const SCROLLS = /auto|scroll|overlay|hidden/;
+
+/** The ancestor that a sticky element sticks within, or null for the viewport. */
+const findScrollContainer = (element: HTMLElement): HTMLElement | null => {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    if (parent === document.body || parent === document.documentElement) return null;
+    const { overflowX, overflowY } = getComputedStyle(parent);
+    if (SCROLLS.test(overflowX) || SCROLLS.test(overflowY)) return parent;
+  }
+  return null;
+};
 
 const Box = (props: BoxProps): ReactNode => {
   const resolved = constructStyles(props);
@@ -30,16 +48,17 @@ const Box = (props: BoxProps): ReactNode => {
   const [isStuck, setIsStuck] = useState(false);
 
   useEffect(() => {
-    if (!sticky || !sentinelRef.current) return undefined;
+    const sentinel = sentinelRef.current;
+    if (!sticky || !sentinel || typeof IntersectionObserver === 'undefined') return undefined;
 
     const observer = new IntersectionObserver(([entry]) => setIsStuck(!entry.isIntersecting), {
+      root: findScrollContainer(sentinel),
       threshold: 0,
-      rootMargin: `-${stickyOffset} 0px 0px 0px`,
     });
 
-    observer.observe(sentinelRef.current);
+    observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [sticky, stickyOffset]);
+  }, [sticky]);
 
   const boxBase = emotionCss`
     width: ${resolved.width || '100%'};
@@ -51,12 +70,12 @@ const Box = (props: BoxProps): ReactNode => {
     border-radius: var(--mf-radius-card);
     ${
       sticky &&
+      emotionCss`
+        position: sticky;
+        top: ${stickyOffset};
+        transition: box-shadow var(--mf-dur-fast) var(--mf-ease);
+        ${isStuck && 'box-shadow: var(--mf-shadow-stuck);'}
       `
-      position: sticky;
-      top: ${stickyOffset};
-      transition: box-shadow var(--mf-dur-fast) var(--mf-ease);
-      ${isStuck && `box-shadow: var(--mf-shadow-stuck);`}
-    `
     }
   `;
 
@@ -64,7 +83,7 @@ const Box = (props: BoxProps): ReactNode => {
 
   return (
     <>
-      {sticky && <div ref={sentinelRef} css={sentinelStyle} />}
+      {sticky && <div ref={sentinelRef} css={sentinelStyle(stickyOffset)} />}
       <div css={resolvedStyles.css} {...rest} style={resolvedStyles.style} data-stuck={sticky ? isStuck : undefined}>
         {children}
       </div>
