@@ -97,7 +97,7 @@ const publish = async () => {
 
   console.log('── Checks ──\n');
   run('npm run lint');
-  run('npm run build');
+  run('npm run build:packages');
   run('npm test');
 
   // 2. Show current version and pick bump type
