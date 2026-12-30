@@ -64,6 +64,7 @@ const ModalDialog = ({
   const titleId = useId();
   // Read during the first render, before an `autoFocus` child can take focus.
   const [opener] = useState(() => document.activeElement);
+  const [opensAsDrawer] = useState(variant === 'drawer');
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -73,6 +74,8 @@ const ModalDialog = ({
     if (dialog.contains(document.activeElement)) autoFocused.current = document.activeElement as HTMLElement;
     dialog.showModal();
     autoFocused.current?.focus();
+    // A drawer starts off-screen in its slide-in, so focusing into it scrolls the layer away from the edge.
+    if (opensAsDrawer) dialog.scrollTo(0, 0);
     const unlockScroll = lockScroll();
 
     return () => {
@@ -80,7 +83,7 @@ const ModalDialog = ({
       unlockScroll();
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [opener]);
+  }, [opener, opensAsDrawer]);
 
   const modalCss =
     variant === 'drawer' ? css`${modal}${getDrawerStyle(placement)}` : css`${modal}${getSizeStyle(size)}`;
