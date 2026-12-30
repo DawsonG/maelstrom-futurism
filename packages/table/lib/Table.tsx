@@ -439,9 +439,15 @@ const Table = ({
             </label>
           )}
           {showDensity && (
+            // biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border, padding and minimum width.
             <div css={densityGroupStyle} role="group" aria-label="Row density">
               {(Object.keys(DENSITY_LABELS) as Density[]).map(d => (
-                <button key={d} aria-pressed={density === d ? 'true' : 'false'} onClick={() => setDensity(d)}>
+                <button
+                  type="button"
+                  key={d}
+                  aria-pressed={density === d ? 'true' : 'false'}
+                  onClick={() => setDensity(d)}
+                >
                   {DENSITY_LABELS[d]}
                 </button>
               ))}
@@ -478,6 +484,7 @@ const Table = ({
           {pageRows.map((row, i) => {
             const isLast = i === pageRows.length - 1;
             return (
+              // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id of their own.
               <tr key={i} css={rowStyle}>
                 {columns.map(col => (
                   <td
@@ -490,7 +497,12 @@ const Table = ({
                 ))}
                 {onRowAction && (
                   <td css={[actionTdStyle, isLast && lastRowTdStyle]}>
-                    <button css={actionBtnStyle} onClick={() => onRowAction(row)} aria-label="Row actions">
+                    <button
+                      type="button"
+                      css={actionBtnStyle}
+                      onClick={() => onRowAction(row)}
+                      aria-label="Row actions"
+                    >
                       {rowActionIcon ?? <Icon icon="DotsHorizontal" size={16} />}
                     </button>
                   </td>
@@ -536,6 +548,7 @@ const Table = ({
           </div>
           <nav css={pagerStyle} aria-label="Pagination">
             <button
+              type="button"
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
               aria-label="Previous page"
@@ -544,11 +557,12 @@ const Table = ({
             </button>
             {getPageButtons().map((btn, i) =>
               btn === 'ellipsis' ? (
-                <span key={`e${i}`} className="ellipsis">
+                <span key={i === 1 ? 'ellipsis-start' : 'ellipsis-end'} className="ellipsis">
                   …
                 </span>
               ) : (
                 <button
+                  type="button"
                   key={btn}
                   onClick={() => setPage(btn as number)}
                   aria-current={currentPage === btn ? 'page' : undefined}
@@ -558,6 +572,7 @@ const Table = ({
               ),
             )}
             <button
+              type="button"
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
               aria-label="Next page"
