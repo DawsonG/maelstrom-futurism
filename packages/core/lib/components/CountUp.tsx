@@ -1,7 +1,8 @@
 import { type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
 
 export type CountUpProps = {
-  /** The final number to count up (or down) to. */
+  /** The number to count up (or down) to. Changing it later animates from
+   *  the number currently shown. */
   value: number;
 
   /** Animation duration in ms. Defaults to 1500. */
@@ -27,40 +28,45 @@ export const CountUp = ({
   ...rest
 }: CountUpProps): ReactNode => {
   const spanRef = useRef<HTMLSpanElement>(null);
-  const hasAnimated = useRef(false);
+  const [hasEntered, setHasEntered] = useState(false);
   const [display, setDisplay] = useState(start);
+  const displayRef = useRef(start);
 
   useEffect(() => {
     if (!spanRef.current) return undefined;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting || hasAnimated.current) return;
-        hasAnimated.current = true;
-
-        const startTime = performance.now();
-        let frameId: number;
-
-        const tick = (now: number) => {
-          const elapsed = now - startTime;
-          const progress = Math.min(elapsed / duration, 1);
-          const eased = easeOutQuad(progress);
-          setDisplay(start + (value - start) * eased);
-
-          if (progress < 1) {
-            frameId = requestAnimationFrame(tick);
-          }
-        };
-
-        frameId = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(frameId);
+        if (!entry.isIntersecting) return;
+        setHasEntered(true);
+        observer.disconnect();
       },
       { threshold: 0 },
     );
 
     observer.observe(spanRef.current);
     return () => observer.disconnect();
-  }, [value, duration, start]);
+  }, []);
+
+  useEffect(() => {
+    if (!hasEntered) return undefined;
+
+    const from = displayRef.current;
+    let startTime: number | undefined;
+    let frameId: number;
+
+    const tick = (now: number) => {
+      startTime ??= now;
+      const progress = duration > 0 ? Math.min((now - startTime) / duration, 1) : 1;
+      displayRef.current = from + (value - from) * easeOutQuad(progress);
+      setDisplay(displayRef.current);
+
+      if (progress < 1) frameId = requestAnimationFrame(tick);
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [hasEntered, value, duration]);
 
   return (
     <span ref={spanRef} {...rest}>
