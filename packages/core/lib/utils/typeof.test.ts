@@ -14,6 +14,17 @@ describe('typeof', () => {
     expect(isFunction('string')).toBe(false);
   });
 
+  test('isFunction accepts every kind of function', () => {
+    expect(isFunction(async () => {})).toBe(true);
+    expect(isFunction(function* generator() {})).toBe(true);
+    expect(isFunction(async function* asyncGenerator() {})).toBe(true);
+    expect(isFunction(class Example {})).toBe(true);
+  });
+
+  test('isFunction always returns a boolean', () => {
+    for (const value of [null, undefined, 0, '', Number.NaN]) expect(isFunction(value)).toBe(false);
+  });
+
   test('isString', () => {
     expect(isString('test')).toBe(true);
     expect(isString('')).toBe(true);
