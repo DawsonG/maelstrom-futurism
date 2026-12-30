@@ -1,7 +1,12 @@
 import React, { type FormHTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@maelstrom-futurism/button';
+import { Combobox } from './FormComponents/Combobox';
 import { Input, TextArea } from './FormComponents/Input';
+import { Select } from './FormComponents/Select';
+
+/** Fields that can show an error returned by `onSubmitAjax`. */
+const FIELD_TYPES: unknown[] = [Input, TextArea, Select, Combobox];
 
 export interface AjaxFieldErrors {
   [fieldName: string]: string;
@@ -21,8 +26,8 @@ export interface FormProps extends Omit<FormHTMLAttributes<HTMLFormElement>, 'on
   /** Intercepts native submission and calls this async function instead.
    *  While it's pending, any submit-type `Button` among the form's children
    *  is put into its `loading` state. Resolve with `{ fieldErrors }` (keyed
-   *  by field `name`) to display validation errors on the matching `Input`/
-   *  `TextArea` children — anything else resolved/thrown clears prior
+   *  by field `name`) to display validation errors on the matching `Input`,
+   *  `TextArea`, `Select` or `Combobox` children — anything else resolved/thrown clears prior
    *  errors. Takes precedence over `onSubmit` when both are given. */
   // biome-ignore lint/suspicious/noConfusingVoidType: `undefined` would reject a separately declared `async` handler that returns nothing.
   onSubmitAjax?: (e: React.FormEvent<HTMLFormElement>) => Promise<{ fieldErrors?: AjaxFieldErrors } | void>;
@@ -81,41 +86,13 @@ const Form = ({ children, onSubmit, confirmLeaveOnDirty, onSubmitAjax, ...rest }
     }
   };
 
-  function getAllChildrenByTypeRecursive(nodes: ReactNode, targetType: React.ElementType): React.ReactElement[] {
-    let matches: React.ReactElement[] = [];
-
-    React.Children.forEach(nodes, child => {
-      if (!React.isValidElement(child)) return;
-
-      if (child.type === targetType) {
-        matches.push(child);
-      }
-
-      const childProps = child.props as { children?: ReactNode };
-      if (childProps.children) {
-        matches = matches.concat(getAllChildrenByTypeRecursive(childProps.children, targetType));
-      }
-    });
-
-    return matches;
-  }
-
-  const keyValueInternal: Record<string, string> = {};
-  const formElements = getAllChildrenByTypeRecursive(children, Input);
-  formElements.forEach(element => {
-    const props = element.props as { name?: string; value?: string };
-    if (props.name) {
-      keyValueInternal[props.name] = props.value ?? '';
-    }
-  });
-
   const decorateChildren = (nodes: ReactNode): ReactNode =>
     React.Children.map(nodes, child => {
       if (!React.isValidElement(child)) return child;
 
       const childProps = child.props as { name?: string; children?: ReactNode; type?: string };
 
-      if ((child.type === Input || child.type === TextArea) && childProps.name && fieldErrors[childProps.name]) {
+      if (FIELD_TYPES.includes(child.type) && childProps.name && fieldErrors[childProps.name]) {
         return React.cloneElement(child as React.ReactElement<Record<string, unknown>>, {
           validationState: 'alert',
           validationMessage: fieldErrors[childProps.name],

@@ -1,0 +1,184 @@
+import { useState } from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
+import Combobox, { type ComboboxProps } from './Combobox';
+
+const options = [
+  { value: 'no', label: 'Norway' },
+  { value: 'nz', label: 'New Zealand' },
+  { value: 'nl', label: 'Netherlands', disabled: true },
+  { value: 'pe', label: 'Peru' },
+];
+
+const setup = (props: Partial<ComboboxProps> = {}) => {
+  const onChange = vi.fn();
+  const { container } = render(
+    <form>
+      <Combobox name="country" label="Country" options={options} onChange={onChange} {...props} />
+    </form>,
+  );
+  const form = container.querySelector('form') as HTMLFormElement;
+  return {
+    onChange,
+    form,
+    input: screen.getByRole<HTMLInputElement>('combobox', { name: 'Country' }),
+    submitted: () => new FormData(form).get('country'),
+  };
+};
+const type = (input: HTMLElement, value: string) => fireEvent.change(input, { target: { value } });
+const press = (input: HTMLElement, key: string) => fireEvent.keyDown(input, { key });
+const labels = () => screen.queryAllByRole('option').map(option => option.textContent);
+const active = (input: HTMLElement) =>
+  document.getElementById(input.getAttribute('aria-activedescendant') ?? '')?.textContent;
+
+describe('Combobox', () => {
+  test('filters as you type and chooses the active match with Enter', () => {
+    const { input, onChange, submitted } = setup();
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+
+    type(input, 'ne');
+    expect(labels()).toEqual(['New Zealand', 'Netherlands']);
+    expect(active(input)).toBe('New Zealand');
+
+    press(input, 'Enter');
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('nz');
+    expect(input.value).toBe('New Zealand');
+    expect(submitted()).toBe('nz');
+    expect(labels()).toEqual([]);
+  });
+
+  test('arrow keys open the list, skip disabled options and wrap', () => {
+    const { input } = setup();
+    press(input, 'ArrowDown');
+    expect(active(input)).toBe('Norway');
+    press(input, 'ArrowDown');
+    press(input, 'ArrowDown');
+    expect(active(input)).toBe('Peru');
+    press(input, 'ArrowDown');
+    expect(active(input)).toBe('Norway');
+    press(input, 'ArrowUp');
+    expect(active(input)).toBe('Peru');
+  });
+
+  test('opening by keyboard starts from the chosen option, or the end for ArrowUp', () => {
+    const { input } = setup({ defaultValue: 'nz' });
+    press(input, 'ArrowDown');
+    expect(active(input)).toBe('New Zealand');
+    press(input, 'Escape');
+    type(input, '');
+    fireEvent.blur(input);
+    press(input, 'ArrowUp');
+    expect(active(input)).toBe('Peru');
+  });
+
+  test('clicking chooses an enabled option only, and tells the form', () => {
+    const { input, onChange, form } = setup();
+    const changed = vi.fn();
+    form.addEventListener('change', changed);
+
+    fireEvent.click(input);
+    fireEvent.click(screen.getByText('Netherlands'));
+    expect(onChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Peru'));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('pe');
+    expect(changed).toHaveBeenCalled();
+  });
+
+  test('Escape and blur restore the chosen label', () => {
+    const { input, onChange, submitted } = setup({ defaultValue: 'pe' });
+    type(input, 'zzz');
+    expect(screen.getByText('No matches')).toBeTruthy();
+    // The first Escape is handled here; the next is left for a surrounding modal.
+    expect(press(input, 'Escape')).toBe(false);
+    expect(input.value).toBe('Peru');
+    expect(press(input, 'Escape')).toBe(true);
+
+    type(input, 'nor');
+    fireEvent.blur(input);
+    expect(input.value).toBe('Peru');
+    expect(submitted()).toBe('pe');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test('emptying the text clears the choice', () => {
+    const { input, onChange, submitted } = setup({ defaultValue: 'pe', required: true });
+    type(input, '');
+    fireEvent.blur(input);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('');
+    expect(submitted()).toBe('');
+    expect(input.checkValidity()).toBe(false);
+  });
+
+  test('Enter clears an emptied field before the form submits', () => {
+    const { input, onChange, submitted } = setup({ defaultValue: 'pe' });
+    type(input, '');
+    // Not prevented, so the browser goes on to submit the form.
+    expect(press(input, 'Enter')).toBe(true);
+    expect(submitted()).toBe('');
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('');
+  });
+
+  test('text that matches nothing is invalid until it is resolved', () => {
+    const { input } = setup({ required: true });
+    type(input, 'zzz');
+    expect(input.checkValidity()).toBe(false);
+    expect(input.validationMessage).toBe('No matches');
+
+    type(input, 'per');
+    press(input, 'Enter');
+    expect(input.checkValidity()).toBe(true);
+
+    type(input, 'zzz');
+    fireEvent.blur(input);
+    expect(input.checkValidity()).toBe(true);
+  });
+
+  test.each([
+    ['uncontrolled', () => <Combobox name="country" label="Country" options={options} />],
+    [
+      'controlled',
+      () => {
+        const [value, setValue] = useState('');
+        return <Combobox name="country" label="Country" options={options} value={value} onChange={setValue} />;
+      },
+    ],
+  ])('%s: change listeners on the form read the new value', (_, Field) => {
+    const { container } = render(
+      <form>
+        <Field />
+      </form>,
+    );
+    const form = container.querySelector('form') as HTMLFormElement;
+    const seen: unknown[] = [];
+    form.addEventListener('change', () => seen.push(new FormData(form).get('country')));
+
+    fireEvent.click(screen.getByRole('combobox'));
+    fireEvent.click(screen.getByText('Peru'));
+    expect(seen).toEqual(['pe']);
+  });
+
+  test('the pointer moves the active option only when it moves itself', () => {
+    const { input } = setup();
+    fireEvent.click(input);
+    press(input, 'ArrowDown');
+    fireEvent.mouseEnter(screen.getByText('Peru'));
+    expect(active(input)).toBe('Norway');
+    fireEvent.mouseMove(screen.getByText('Peru'));
+    expect(active(input)).toBe('Peru');
+  });
+
+  test('controlled: shows what the owner passes', () => {
+    const { input } = setup({ value: 'no' });
+    type(input, 'per');
+    press(input, 'Enter');
+    expect(input.value).toBe('Norway');
+  });
+
+  test('handles an empty option list', () => {
+    const { input } = setup({ options: [] });
+    press(input, 'ArrowDown');
+    press(input, 'Enter');
+    expect(screen.getByText('No matches')).toBeTruthy();
+  });
+});
