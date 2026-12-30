@@ -17,6 +17,7 @@ import {
   helpText as helpTextCss,
   errorText,
 } from './styles';
+import { isAccepted } from './accept';
 
 export interface DropZoneProps {
   /** A unique (in form) field name (Required) */
@@ -31,7 +32,7 @@ export interface DropZoneProps {
   /** Allow selecting/dropping more than one file */
   multiple?: boolean;
 
-  /** Passed through to the underlying file input's `accept` attribute */
+  /** The file input's `accept` attribute, also applied to dropped files. */
   accept?: string;
 
   /** Maximum size (in bytes) allowed per file. Files over this size are rejected. */
@@ -40,7 +41,7 @@ export interface DropZoneProps {
   /** Called whenever the selected file list changes, with the full current list */
   onChange?: (files: File[]) => void;
 
-  /** Called with a human-readable message when a file is rejected (e.g. over maxSize) */
+  /** Called with a human-readable message when a file is rejected (over `maxSize`, or dropped and not matching `accept`) */
   onError?: (message: string) => void;
 
   /** className applied to the outer container */
@@ -93,15 +94,24 @@ const DropZone = ({
     [],
   );
 
-  const addFiles = (incoming: FileList | File[]) => {
+  const addFiles = (incoming: FileList | File[], acceptRules?: string) => {
     const incomingArray = Array.from(incoming);
     const accepted: TrackedFile[] = [];
 
+    let lastError: string | null = null;
+    const reject = (message: string) => {
+      lastError = message;
+      onError?.(message);
+    };
+
     for (const file of incomingArray) {
+      if (!isAccepted(file, acceptRules)) {
+        reject(`"${file.name}" is not an accepted file type`);
+        continue;
+      }
+
       if (typeof maxSize === 'number' && file.size > maxSize) {
-        const message = `"${file.name}" exceeds the maximum size of ${formatSize(maxSize)}`;
-        setError(message);
-        onError?.(message);
+        reject(`"${file.name}" exceeds the maximum size of ${formatSize(maxSize)}`);
         continue;
       }
 
@@ -112,6 +122,7 @@ const DropZone = ({
       });
     }
 
+    setError(lastError);
     if (accepted.length === 0) return;
 
     const next = multiple ? [...files, ...accepted] : accepted.slice(0, 1);
@@ -122,7 +133,6 @@ const DropZone = ({
       });
     }
 
-    setError(null);
     setFiles(next);
     onChange?.(next.map(f => f.file));
   };
@@ -135,7 +145,7 @@ const DropZone = ({
   const handleDrop: React.DragEventHandler<HTMLDivElement> = e => {
     e.preventDefault();
     setIsDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) addFiles(e.dataTransfer.files);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) addFiles(e.dataTransfer.files, accept);
   };
 
   const handleDragOver: React.DragEventHandler<HTMLDivElement> = e => {
