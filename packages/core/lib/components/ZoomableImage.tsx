@@ -1,5 +1,6 @@
 import {
   type ImgHTMLAttributes,
+  type KeyboardEventHandler,
   type MouseEventHandler,
   type ReactNode,
   useLayoutEffect,
@@ -15,12 +16,19 @@ export type ZoomableImageProps = {
   /** Style override applied to the inline (non-zoomed) <img>. */
   styles?: StyleOverride;
   className?: string;
-  /** Called before the image zooms. Call `event.preventDefault()` to keep it from zooming. */
+  /** Called before the image zooms, also when Enter or Space zooms it. Call `event.preventDefault()` to keep it from zooming. */
   onClick?: MouseEventHandler<HTMLImageElement>;
-} & Omit<ImgHTMLAttributes<HTMLImageElement>, 'onClick'>;
+  /** Called before Enter or Space zooms the image. Call `event.preventDefault()` to keep the key from zooming it. */
+  onKeyDown?: KeyboardEventHandler<HTMLImageElement>;
+} & Omit<ImgHTMLAttributes<HTMLImageElement>, 'onClick' | 'onKeyDown'>;
 
 const thumbnailStyle = emotionCss`
   cursor: zoom-in;
+
+  &:focus-visible {
+    outline: var(--mf-border-width-thin) solid var(--mf-focus);
+    outline-offset: 2px;
+  }
 `;
 
 const overlayFadeIn = keyframes`
@@ -76,10 +84,18 @@ const closeButtonStyle = emotionCss`
   }
 `;
 
-export const ZoomableImage = ({ styles, className, alt, onClick, ...rest }: ZoomableImageProps): ReactNode => {
+export const ZoomableImage = ({
+  styles,
+  className,
+  alt,
+  onClick,
+  onKeyDown,
+  ...rest
+}: ZoomableImageProps): ReactNode => {
   const [isOpen, setIsOpen] = useState(false);
 
   const overlayRef = useRef<HTMLDialogElement>(null);
+  const thumbnailRef = useRef<HTMLImageElement>(null);
 
   // A modal dialog sits in the browser's top layer, so the zoomed image also
   // covers an open `Modal`.
@@ -87,21 +103,37 @@ export const ZoomableImage = ({ styles, className, alt, onClick, ...rest }: Zoom
     if (!isOpen) return undefined;
 
     const dialog = overlayRef.current;
+    const thumbnail = thumbnailRef.current;
     dialog?.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      thumbnail?.focus({ preventScroll: true });
+    };
   }, [isOpen]);
 
   const resolvedStyles = resolveStyles(thumbnailStyle, styles, rest.style);
 
   return (
     <>
+      {/* biome-ignore lint/a11y/useSemanticElements: a wrapping <button> would change the markup consumers style and lay out. */}
       <img
+        ref={thumbnailRef}
         css={resolvedStyles.css}
         className={className}
         alt={alt}
+        // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: see the comment above <img>.
+        role="button"
+        tabIndex={0}
+        aria-label={alt ? undefined : 'Zoom image'}
         onClick={event => {
           onClick?.(event);
           if (!event.defaultPrevented) setIsOpen(true);
+        }}
+        onKeyDown={event => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' ')) return;
+          event.preventDefault();
+          event.currentTarget.click();
         }}
         {...rest}
         style={resolvedStyles.style}
