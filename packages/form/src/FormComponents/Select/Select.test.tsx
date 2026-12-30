@@ -48,6 +48,33 @@ describe('Select', () => {
     expect(screen.queryByText('Help')).toBeNull();
   });
 
+  test("keeps its own error link alongside the consumer's aria props", () => {
+    render(
+      <>
+        <span id="hint">Hint</span>
+        <Select
+          name="s"
+          label="Status"
+          validationState="alert"
+          validationMessage="Bad"
+          options={options}
+          aria-describedby="hint"
+          aria-invalid={false}
+        />
+      </>,
+    );
+    const select = screen.getByLabelText('Status');
+    expect(select.getAttribute('aria-describedby')).toBe(`${screen.getByText('Bad').id} hint`);
+    expect(select.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  test("uses the consumer's aria props when the field has no message", () => {
+    render(<Select name="s" label="Status" options={options} aria-describedby="hint" aria-invalid />);
+    const select = screen.getByLabelText('Status');
+    expect(select.getAttribute('aria-describedby')).toBe('hint');
+    expect(select.getAttribute('aria-invalid')).toBe('true');
+  });
+
   test('works unlabelled in a row, without a name', () => {
     render(<Select size="sm" aria-label="Role for ada" value="draft" onChange={() => {}} options={options} />);
     const select = screen.getByRole('combobox', { name: 'Role for ada' });

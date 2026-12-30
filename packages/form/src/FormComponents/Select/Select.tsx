@@ -54,6 +54,8 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       value,
       defaultValue,
       children,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
       ...rest
     },
     ref,
@@ -75,8 +77,11 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       >
         {controlProps => (
           <select
-            {...controlProps}
             {...rest}
+            aria-describedby={
+              [controlProps['aria-describedby'], ariaDescribedBy].filter(Boolean).join(' ') || undefined
+            }
+            aria-invalid={controlProps['aria-invalid'] ?? ariaInvalid}
             id={fieldId}
             name={name}
             ref={ref}
