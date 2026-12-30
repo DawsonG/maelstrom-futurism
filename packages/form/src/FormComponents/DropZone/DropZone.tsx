@@ -59,9 +59,12 @@ const extensionOf = (fileName: string): string => {
 };
 
 interface TrackedFile {
+  id: number;
   file: File;
   previewUrl: string | null;
 }
+
+let nextFileId = 0;
 
 const DropZone = ({
   name,
@@ -74,7 +77,6 @@ const DropZone = ({
   onError,
   className,
 }: DropZoneProps) => {
-  const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<TrackedFile[]>([]);
   const [isDragActive, setIsDragActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,6 +106,7 @@ const DropZone = ({
       }
 
       accepted.push({
+        id: nextFileId++,
         file,
         previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
       });
@@ -158,32 +161,24 @@ const DropZone = ({
     <div css={container} className={className}>
       {label && <label htmlFor={name}>{label}</label>}
 
+      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: dropping is a mouse shortcut; the file input inside is the keyboard path. */}
       <div
         css={dropZone(isDragActive, !!error)}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
-        onClick={() => inputRef.current?.click()}
       >
         <span css={dropZonePrompt}>
           {isDragActive ? 'Drop files here' : 'Drag & drop files here, or click to browse'}
         </span>
         {accept && <span css={dropZoneHint}>{accept}</span>}
-        <input
-          id={name}
-          name={name}
-          type="file"
-          ref={inputRef}
-          multiple={multiple}
-          accept={accept}
-          onChange={handleInputChange}
-        />
+        <input id={name} name={name} type="file" multiple={multiple} accept={accept} onChange={handleInputChange} />
       </div>
 
       {files.length > 0 && (
         <ul css={fileList}>
           {files.map((f, index) => (
-            <li key={`${f.file.name}-${index}`} css={fileItem}>
+            <li key={f.id} css={fileItem}>
               {f.previewUrl ? (
                 <img css={thumbnail} src={f.previewUrl} alt={f.file.name} />
               ) : (
