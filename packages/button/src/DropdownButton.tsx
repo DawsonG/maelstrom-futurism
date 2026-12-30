@@ -117,7 +117,7 @@ const Menu = ({ id, labelledBy, items, initialFocus, onClose }: MenuProps) => {
   );
 };
 
-const DropdownButton = ({ children, items = [], align, ...rest }: DropdownButtonProps) => {
+const DropdownButton = ({ children, items = [], align, onKeyDown, ...rest }: DropdownButtonProps) => {
   const generatedId = useId();
   const triggerId = rest.id ?? `${generatedId}-trigger`;
   const menuId = `${generatedId}-menu`;
@@ -133,7 +133,8 @@ const DropdownButton = ({ children, items = [], align, ...rest }: DropdownButton
           aria-expanded={isOpen}
           aria-controls={isOpen ? menuId : undefined}
           onKeyDown={event => {
-            if (isOpen || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+            onKeyDown?.(event);
+            if (event.defaultPrevented || isOpen || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
             event.preventDefault();
             initialFocus.current = event.key === 'ArrowUp' ? 'last' : 'first';
             toggle();

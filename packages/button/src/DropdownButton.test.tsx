@@ -55,6 +55,28 @@ describe('DropdownButton', () => {
     expect(focused()).toBe('Delete');
   });
 
+  test("runs the consumer's onKeyDown and keeps its own arrow keys", () => {
+    const onKeyDown = vi.fn();
+    render(
+      <DropdownButton items={[{ label: 'Edit', onClick: () => {} }]} onKeyDown={onKeyDown}>
+        More
+      </DropdownButton>,
+    );
+    fireEvent.keyDown(screen.getByRole('button', { name: /More/ }), { key: 'ArrowDown' });
+    expect(onKeyDown).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('menu')).not.toBeNull();
+  });
+
+  test('stays closed when the consumer prevents the arrow key', () => {
+    render(
+      <DropdownButton items={[{ label: 'Edit', onClick: () => {} }]} onKeyDown={event => event.preventDefault()}>
+        More
+      </DropdownButton>,
+    );
+    fireEvent.keyDown(screen.getByRole('button', { name: /More/ }), { key: 'ArrowDown' });
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   test('returns focus to the trigger on Escape and after choosing an item', () => {
     const { trigger, onEdit } = setup();
     fireEvent.click(trigger);
