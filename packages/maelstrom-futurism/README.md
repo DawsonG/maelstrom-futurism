@@ -16,6 +16,7 @@ Wrap your app with a `ThemeProvider` and start using components:
 
 ```tsx
 import { ThemeProvider, createTheme, Button, Input } from 'maelstrom-futurism';
+import 'maelstrom-futurism/fonts.css'; // optional: the default fonts
 
 createRoot(document.getElementById('root')!).render(
   <ThemeProvider theme={createTheme('nordDark')}>
@@ -32,12 +33,16 @@ createRoot(document.getElementById('root')!).render(
 |---|---|
 | `@maelstrom-futurism/core` | ThemeProvider, createTheme, shared utilities |
 | `@maelstrom-futurism/button` | Button, ButtonGroup, DropdownButton |
+| `@maelstrom-futurism/feedback` | Alert and toast notifications |
 | `@maelstrom-futurism/form` | Form input components |
+| `@maelstrom-futurism/icons` | Icon set |
 | `@maelstrom-futurism/layout` | Layout and grid components |
 | `@maelstrom-futurism/modal` | Modal dialogs |
 | `@maelstrom-futurism/navbar` | Navigation bar |
 | `@maelstrom-futurism/paper` | Paper/card components |
 | `@maelstrom-futurism/sidebar` | Sidebar navigation |
+| `@maelstrom-futurism/table` | Data table |
+| `@maelstrom-futurism/tabs` | Tabs and segmented controls |
 | `@maelstrom-futurism/tooltip` | Tooltips |
 
 > Packages prefixed with `mf-` (e.g. `mf-color`, `mf-bot-differentiator`) are **not** included here due to their specialized use cases. Install them separately as needed.

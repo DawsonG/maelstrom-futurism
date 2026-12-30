@@ -1,0 +1,73 @@
+# Changelog
+
+## 0.12.0 (unreleased)
+
+### Upgrading from 0.11
+
+- **Import the fonts.** The default fonts are no longer built into the JavaScript. To keep them, add
+  `import 'maelstrom-futurism/fonts.css'` (or `@maelstrom-futurism/core/fonts.css`) once in your app. Core and the
+  meta package now have `exports` maps, so deep imports of files they don't list stop resolving.
+- **Install `@emotion/react`** if your package manager doesn't install peer dependencies for you. It used to be bundled
+  into each package.
+- **Use React 18.3.1 or later.** Every package now declares `react` and `react-dom` `>= 18.3.1` as peers. They were
+  misspelled before, so no range was enforced.
+- **Space your own buttons.** `Button` no longer has an outer margin (it was `6px 5px 0 0`). Use `gap` on the parent, or
+  the `styles` prop. Any `margin: 0` overrides can go.
+- **Check `Box` and `ContentBox` padding.** `p` and `padding` used to be ignored and now work, so any you already pass
+  will take effect.
+- **Check anything opened on top of a `Modal`.** It's now a native `<dialog>` in the browser's top layer. Elements
+  portalled to `document.body` appear behind it and can't be clicked, so render them inside the modal.
+- **`Modal` markup changed.** The `role="dialog"` element is now a `<dialog>` that fills the screen and scrolls, with
+  the panel inside it. There is no separate overlay element: style the backdrop with `&::backdrop`.
+- **Don't rely on toast buttons during a modal.** Toasts show above an open modal, but can't be clicked until it closes.
+- **Find `ZoomableImage` thumbnails as buttons in tests.** The thumbnail now has `role="button"`, so
+  `getByRole('img')` no longer finds it. Use `getByRole('button', { name: alt })`.
+
+### Added
+
+- `Select` and `Combobox` in `@maelstrom-futurism/form`. `Select` has a small size (`size="sm"`) for rows and toolbars.
+  `Form` shows `onSubmitAjax` field errors on both.
+- `@maelstrom-futurism/tabs`, with `Tabs` (on the top, left or right) and `SegmentedControl`.
+- `@maelstrom-futurism/feedback`, with `Alert`, `ToastProvider` and `useToast`.
+- Icons: `Alert`, `Check`, `Close`, `Edit`, `Eye`, `EyeOff`, `Info` and `Trash`. `Input`'s password toggle uses `Eye`
+  and `EyeOff`.
+- The `maelstrom-futurism` meta package re-exports `feedback`, `icons` and `tabs`.
+- `Modal`: `footer` and `aria-label` props. The component returned by `useModal` accepts every `Modal` prop.
+- `Button` and `LinkButton` forward their `ref`.
+- `ZoomableImage` opens from the keyboard with Enter or Space, and takes an `onKeyDown` prop.
+
+### Fixed
+
+- `Modal` stays in view when the page is scrolled, and tall content scrolls the whole modal. It traps focus, closes on
+  Escape, returns focus when closed, and is named by its title.
+- `Modal` no longer clips a `Combobox` list, `DropdownButton` menu or `Tooltip` at the panel's edge.
+- Right and bottom `Modal` drawers open flush with the screen edge.
+- `useModal` no longer discards what was typed in the modal when the parent re-renders, and a second close path no
+  longer reopens it.
+- `Tooltip` with `trigger="click"` opens. Hover tooltips also open on keyboard focus and stay open while the trigger has
+  it. Escape closes either kind without closing an enclosing `Modal`.
+- `DropdownButton` has themed items, menu roles and arrow-key navigation. Escape in its menu no longer closes an
+  enclosing `Modal`.
+- `FormBuilder` shows its initial `values`.
+- `ThemeProvider` follows OS theme changes while the page is open, and body text uses the theme's `fonts.sans`.
+- `Button`'s ripple starts under the pointer on scrolled pages.
+- `CountUp` animates when its `value` changes later.
+- `DropZone` applies `accept` to dropped files, and a click opens one file picker instead of two.
+- `Table`'s pager, density and row-action buttons no longer submit an enclosing form.
+- `Box` no longer writes its style props to the DOM as attributes.
+- `ZoomableImage` returns focus to the thumbnail when the zoom closes.
+- Releasing a new minor version no longer leaves apps with two copies of `core`.
+
+## 0.11.4
+
+- A version-only release, with no code changes.
+
+## 0.11.3
+
+### Fixed
+
+- `ThemeProvider` no longer flashes the light theme on systems set to dark.
+- `Button`'s ripple cleanup is debounced, and a consumer's `onMouseDown` no longer turns the ripple off.
+- A consumer's `onClick` no longer stops `ZoomableImage` opening. Call `event.preventDefault()` in it to keep the image
+  from zooming.
+- `DropdownButton` keys its items by label rather than by position.

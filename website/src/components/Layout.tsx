@@ -66,7 +66,16 @@ function Layout() {
                 <Link to="/checkbox">Checkbox &amp; CheckboxGroup</Link>
               </li>
               <li>
+                <Link to="/select">Select &amp; Combobox</Link>
+              </li>
+              <li>
                 <Link to="/buttons">Buttons</Link>
+              </li>
+              <li>
+                <Link to="/tabs">Tabs &amp; SegmentedControl</Link>
+              </li>
+              <li>
+                <Link to="/alert_toast">Alert &amp; Toast</Link>
               </li>
               <li>
                 <Link to="/modal">Modal</Link>

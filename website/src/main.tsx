@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@maelstrom-futurism/core';
+import { ToastProvider } from '@maelstrom-futurism/feedback';
 import '@maelstrom-futurism/core/fonts.css';
 
 import Layout from './components/Layout.tsx';
@@ -31,6 +32,9 @@ import OtpInputPage from './pages/OtpInput.tsx';
 import RadioPage from './pages/Radio.tsx';
 import CheckboxPage from './pages/Checkbox.tsx';
 import PageNavbar from './pages/Navbar.tsx';
+import SelectPage from './pages/Select.tsx';
+import TabsPage from './pages/Tabs.tsx';
+import FeedbackPage from './pages/Feedback.tsx';
 import SecretPage from './pages/SecretPage.tsx';
 
 const router = createBrowserRouter([
@@ -134,6 +138,18 @@ const router = createBrowserRouter([
         element: <CheckboxPage />,
       },
       {
+        path: '/select',
+        element: <SelectPage />,
+      },
+      {
+        path: '/tabs',
+        element: <TabsPage />,
+      },
+      {
+        path: '/alert_toast',
+        element: <FeedbackPage />,
+      },
+      {
         path: '/icons',
         element: <Icons />,
       },
@@ -155,7 +171,9 @@ if (!root) throw new Error('The page has no #root element.');
 createRoot(root).render(
   <StrictMode>
     <ThemeProvider theme={createTheme('nordLight')} darkTheme={createTheme('nordDark')}>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </ThemeProvider>
   </StrictMode>,
 );

@@ -35,10 +35,12 @@ Alternatively, the `maelstrom-futurism` package contains core as well as all the
 npm i @maelstrom-futurism/core
 ```
 
+`@emotion/react`, `react` and `react-dom` are peer dependencies. npm installs them for you; other package managers may ask you to add them.
+
 Once Core is installed, you can add components you might want to use.
 
 ```
-npm i @maelstrom-futurism/button @maelstrom-futurism/layout @maelstrom-futurism/input
+npm i @maelstrom-futurism/button @maelstrom-futurism/layout @maelstrom-futurism/form
 ```
 
 a complete list of packages to install can be found in the [packages directory](https://github.com/DawsonG/maelstrom-futurism/tree/main/packages).
@@ -53,6 +55,12 @@ createRoot(document.getElementById('root')!).render(
     </ThemeProvider>
   </StrictMode>,
 );
+```
+
+The default fonts are optional. Import them once to use them, or set your own with the theme's `fonts` override:
+
+```
+import '@maelstrom-futurism/core/fonts.css';
 ```
 
 `createTheme` takes either a theme object or the name of a predefined color scheme.  The current options are `nordDark` and `nordLight`, based on [Nord theme](https://www.nordtheme.com/docs/colors-and-palettes).

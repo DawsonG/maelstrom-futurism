@@ -26,7 +26,7 @@ const Inputs = (): ReactNode => {
         by Leon Geldsch.
       </p>
 
-      <CodeView>{`import { Input } from "@maelstrom-futurism/input";
+      <CodeView>{`import { Input } from "@maelstrom-futurism/form";
 
 const FormControl = () => (
     <Input variant="material" name="test" label="Material Input" type="text" />
@@ -35,7 +35,7 @@ const FormControl = () => (
 
       <Input variant="material" name="test" label="Material Input" type="text" />
 
-      <CodeView>{`import { Input } from "@maelstrom-futurism/input";
+      <CodeView>{`import { Input } from "@maelstrom-futurism/form";
 
 const FormControl = () => (
     <Input variant="normal" name="test 2" label="Normal Input" type="text" />
@@ -46,7 +46,7 @@ const FormControl = () => (
       <Input variant="normal" name="test 2" label="Normal Input" type="text" />
       <Input variant="normal" name="test 21" label="Clearable Input" clearable type="text" />
 
-      <CodeView>{`import { TextArea } from "@maelstrom-futurism/input";
+      <CodeView>{`import { TextArea } from "@maelstrom-futurism/form";
 
 const FormControl = () => (
     <TextArea name="textarea" label="Normal Textarea" onChange={() => null} />
@@ -60,7 +60,7 @@ const FormControl = () => (
         label text.
       </p>
 
-      <CodeView>{`import { Input } from "@maelstrom-futurism/input";
+      <CodeView>{`import { Input } from "@maelstrom-futurism/form";
 import { ContentBox } from "@maelstrom-futurism/core";
 
 <ContentBox>
@@ -164,7 +164,7 @@ import { ContentBox } from "@maelstrom-futurism/core";
       </p>
 
       <CodeView>{`import { useState } from "react";
-import { TextArea } from "@maelstrom-futurism/input";
+import { TextArea } from "@maelstrom-futurism/form";
 
 const FormControl = () => {
     const [value, setValue] = useState("");
@@ -212,7 +212,7 @@ const FormControl = () => {
         without stopping a plain Enter from adding a new line.
       </p>
 
-      <CodeView>{`import { TextArea } from "@maelstrom-futurism/input";
+      <CodeView>{`import { TextArea } from "@maelstrom-futurism/form";
 
 const FormControl = () => (
     <form onSubmit={(e) => { e.preventDefault(); /* handle submit */ }}>
@@ -331,6 +331,7 @@ const FormControl = () => (
       <Button
         type="button"
         variant="secondary"
+        styles={{ marginTop: '8px' }}
         onClick={() => {
           (document.getElementsByName('username2')[0] as HTMLInputElement)?.reportValidity();
           (document.getElementsByName('pattern-example')[0] as HTMLInputElement)?.reportValidity();
@@ -374,6 +375,7 @@ const FormControl = () => (
       <Button
         type="button"
         variant="secondary"
+        styles={{ marginTop: '8px' }}
         onClick={() => {
           (document.getElementsByName('work-email')[0] as HTMLInputElement)?.reportValidity();
         }}
