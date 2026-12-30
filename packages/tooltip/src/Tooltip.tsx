@@ -1,5 +1,16 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
-import { composeStyles, isSerializedStyles, type StyleOverride } from '@maelstrom-futurism/core';
+import {
+  cloneElement,
+  type FocusEvent,
+  Fragment,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
+import { composeStyles, resolveStyles, type StyleOverride } from '@maelstrom-futurism/core';
 
 import * as tooltipStyles from './Tooltip.styles';
 
@@ -12,13 +23,25 @@ const positionStyles = {
 
 export interface TooltipProps {
   content: ReactNode;
+  /** The element the tooltip describes. Make it focusable, such as a button or link, so keyboard users can open the tooltip. */
   children: ReactNode;
   position?: 'top' | 'bottom' | 'left' | 'right';
+  /** 'hover' also opens on keyboard focus. */
   trigger?: 'hover' | 'click';
   /** Style override targeting the tooltip popup. */
   styles?: StyleOverride;
   className?: string;
 }
+
+/** Points the trigger at the tooltip so screen readers announce its content. */
+const describe = (children: ReactNode, tooltipId: string): ReactNode => {
+  if (isValidElement(children) && children.type !== Fragment) {
+    const trigger = children as ReactElement<{ 'aria-describedby'?: string }>;
+    const existing = trigger.props['aria-describedby'];
+    return cloneElement(trigger, { 'aria-describedby': existing ? `${existing} ${tooltipId}` : tooltipId });
+  }
+  return <span aria-describedby={tooltipId}>{children}</span>;
+};
 
 const Tooltip = ({
   content,
@@ -29,18 +52,49 @@ const Tooltip = ({
   className,
 }: TooltipProps): ReactNode => {
   const [isVisible, setIsVisible] = useState(false);
-  const tooltipRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const tooltipId = useId();
 
   useEffect(() => {
-    if (trigger !== 'click') return;
+    if (!isVisible) return undefined;
+
     const handleClickOutside = (event: MouseEvent) => {
-      if (tooltipRef.current && !tooltipRef.current.contains(event.target as Node)) {
-        setIsVisible(false);
-      }
+      if (!wrapperRef.current?.contains(event.target as Node)) setIsVisible(false);
     };
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
-  }, [trigger]);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      // Keeps an enclosing modal dialog from closing on the same key press.
+      event.preventDefault();
+      setIsVisible(false);
+    };
+
+    if (trigger === 'click') document.addEventListener('click', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isVisible, trigger]);
+
+  // Hover and keyboard focus each keep a hover tooltip open, so it closes only once neither holds it. Focus from a
+  // click doesn't count, so the tooltip still closes when the mouse moves away from a clicked trigger.
+  const hasKeyboardFocus = useRef(false);
+
+  const handleFocus = (event: FocusEvent) => {
+    hasKeyboardFocus.current = event.target.matches(':focus-visible');
+    if (trigger === 'hover') setIsVisible(true);
+  };
+
+  const handleBlur = (event: FocusEvent) => {
+    const { currentTarget, relatedTarget } = event;
+    if (currentTarget.contains(relatedTarget)) return;
+    hasKeyboardFocus.current = false;
+    if (trigger === 'hover' && !currentTarget.matches(':hover')) setIsVisible(false);
+  };
+
+  const handleMouseLeave = () => {
+    if (trigger === 'hover' && !hasKeyboardFocus.current) setIsVisible(false);
+  };
 
   // Compose all internal layers into a single base class:
   //   base → position → visible (when shown)
@@ -50,24 +104,28 @@ const Tooltip = ({
     isVisible ? [positionStyles[position], tooltipStyles.visible] : [positionStyles[position]],
   );
 
-  const emotionStyle = styles && isSerializedStyles(styles) ? composeStyles(internalBase, styles) : internalBase;
-
-  const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
+  const resolvedStyles = resolveStyles(internalBase, styles);
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions lint/a11y/useKeyWithClickEvents: these handle events bubbling from the focusable child, whose Enter or Space fires the click.
     <div
+      ref={wrapperRef}
       style={{ position: 'relative', display: 'inline-block' }}
       onMouseEnter={() => trigger === 'hover' && setIsVisible(true)}
-      onMouseLeave={() => trigger === 'hover' && setIsVisible(false)}
+      onMouseLeave={handleMouseLeave}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
       onClick={() => trigger === 'click' && setIsVisible(v => !v)}
     >
-      {children}
+      {describe(children, tooltipId)}
 
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions lint/a11y/useKeyWithClickEvents: only keeps a click inside the tooltip from toggling it. */}
       <div
-        ref={tooltipRef}
+        id={tooltipId}
+        role="tooltip"
         onClick={e => e.stopPropagation()}
-        css={emotionStyle}
-        style={inlineStyle}
+        css={resolvedStyles.css}
+        style={resolvedStyles.style}
         className={className}
       >
         {content}
