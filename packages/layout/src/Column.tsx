@@ -57,8 +57,6 @@ const Column = ({
 
         background-color: inherit;
 
-        ${topBorder ? `border-top: ${topBorder}` : ''}
-
         @media only screen and (min-width: ${theme.bp('xs')}) {
           flex-basis: ${xsWidth || smWidth || mdWidth || lgWidth};
           max-width: ${xsWidth || smWidth || mdWidth || lgWidth};
