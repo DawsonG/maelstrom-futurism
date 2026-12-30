@@ -37,7 +37,7 @@ const createPackage = (name, options) => {
     typings: 'dist/index.d.ts',
     exports: {
       '.': {
-        require: './dist/index.js',
+        types: './dist/index.d.ts',
         default: './dist/index.js',
       },
     },
