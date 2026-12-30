@@ -7,11 +7,17 @@ interface VisibilityStore {
   subscribe: (listener: () => void) => () => void;
   get: () => boolean;
   toggle: () => void;
+  hide: () => void;
 }
 
 const createVisibilityStore = (): VisibilityStore => {
   let isVisible = false;
   const listeners = new Set<() => void>();
+  const set = (next: boolean) => {
+    if (next === isVisible) return;
+    isVisible = next;
+    for (const listener of listeners) listener();
+  };
 
   return {
     subscribe: listener => {
@@ -21,17 +27,15 @@ const createVisibilityStore = (): VisibilityStore => {
       };
     },
     get: () => isVisible,
-    toggle: () => {
-      isVisible = !isVisible;
-      for (const listener of listeners) listener();
-    },
+    toggle: () => set(!isVisible),
+    hide: () => set(false),
   };
 };
 
 const useVisibility = ({ subscribe, get }: VisibilityStore) => useSyncExternalStore(subscribe, get, () => false);
 
 const StoreModal = ({ store, ...props }: RenderModalProps & { store: VisibilityStore }): ReactNode => (
-  <Modal {...props} isShowing={useVisibility(store)} hide={store.toggle} />
+  <Modal {...props} isShowing={useVisibility(store)} hide={store.hide} />
 );
 
 export const useModal = (): [() => void, (props: RenderModalProps) => ReactNode, boolean] => {

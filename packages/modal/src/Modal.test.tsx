@@ -47,6 +47,17 @@ describe('useModal', () => {
     fireEvent.click(screen.getByLabelText('Close'));
     expect(screen.queryByLabelText('Name')).toBeNull();
   });
+
+  test('stays closed when two close paths fire before it re-renders', () => {
+    render(<CounterPage />);
+    fireEvent.click(screen.getByText('toggle'));
+    const close = screen.getByLabelText('Close');
+    act(() => {
+      close.click();
+      close.click();
+    });
+    expect(screen.queryByLabelText('Name')).toBeNull();
+  });
 });
 
 describe('Modal', () => {
