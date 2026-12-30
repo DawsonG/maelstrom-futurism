@@ -63,7 +63,6 @@ export const ThemeProvider = ({ theme, darkTheme, colorScheme = 'auto', children
     if (colorScheme !== 'auto') return colorScheme;
     return systemPrefersDark() ? 'dark' : 'light';
   });
-  const [_systemPrefersDark, setSystemPrefersDark] = useState(false);
 
   useEffect(() => {
     if (!darkTheme) {
@@ -86,7 +85,7 @@ export const ThemeProvider = ({ theme, darkTheme, colorScheme = 'auto', children
 
     // calculate based on browser settings
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    const handler = (e: MediaQueryListEvent) => setColorSchemeActual(e.matches ? 'dark' : 'light');
 
     mq.addEventListener('change', handler);
     setColorSchemeActual(mq.matches ? 'dark' : 'light');
