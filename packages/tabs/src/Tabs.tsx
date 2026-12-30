@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useId, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
 import { resolveStyles, type StyleOverride } from '@maelstrom-futurism/core';
 
 import { count, panel, sideLayout, sideList, tab, tabList } from './Tabs.styles';
@@ -54,6 +54,7 @@ const Tabs = <Id extends string>({
   className,
 }: TabsProps<Id>): ReactNode => {
   const baseId = useId();
+  const tabRefs = useRef(new Map<Id, HTMLButtonElement>());
   const [internalValue, setInternalValue] = useState(defaultValue ?? items.find(item => !item.disabled)?.id);
 
   const activeId = value ?? internalValue;
@@ -75,7 +76,7 @@ const Tabs = <Id extends string>({
     if (event.altKey || event.ctrlKey || event.metaKey) return;
 
     const enabled = items.filter(item => !item.disabled);
-    const current = enabled.findIndex(item => tabId(item.id) === (event.target as HTMLElement).id);
+    const current = enabled.findIndex(item => tabRefs.current.get(item.id) === event.target);
     if (current === -1) return;
 
     const targets: Record<string, number> = {
@@ -88,7 +89,7 @@ const Tabs = <Id extends string>({
 
     event.preventDefault();
     const { id } = enabled[targets[event.key]];
-    document.getElementById(tabId(id))?.focus();
+    tabRefs.current.get(id)?.focus();
     activate(id);
   };
 
@@ -110,6 +111,10 @@ const Tabs = <Id extends string>({
           return (
             <button
               key={item.id}
+              ref={element => {
+                if (element) tabRefs.current.set(item.id, element);
+                else tabRefs.current.delete(item.id);
+              }}
               id={tabId(item.id)}
               type="button"
               role="tab"

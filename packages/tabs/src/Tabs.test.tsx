@@ -61,6 +61,17 @@ describe('Tabs', () => {
     expect(tab(/Settings/).tabIndex).toBe(-1);
   });
 
+  test('keyboard moves focus inside a shadow root', () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const shadowRoot = host.attachShadow({ mode: 'open' });
+    const container = shadowRoot.appendChild(document.createElement('div'));
+    const { getByRole } = render(<Tabs items={items} />, { container });
+
+    fireEvent.keyDown(getByRole('tab', { name: /Chapters/ }), { key: 'ArrowRight' });
+    expect(shadowRoot.activeElement).toBe(getByRole('tab', { name: /Settings/ }));
+    host.remove();
+  });
+
   test('leaves browser shortcuts alone', () => {
     render(<Tabs items={items} />);
     expect(fireEvent.keyDown(tab(/Chapters/), { key: 'ArrowLeft', altKey: true })).toBe(true);
