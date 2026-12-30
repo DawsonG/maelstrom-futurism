@@ -105,7 +105,7 @@ const Form = ({ children, onSubmit, confirmLeaveOnDirty, onSubmitAjax, ...rest }
         });
       }
 
-      if (childProps.children) {
+      if (childProps.children && typeof childProps.children !== 'function') {
         return React.cloneElement(child, undefined, decorateChildren(childProps.children));
       }
 
