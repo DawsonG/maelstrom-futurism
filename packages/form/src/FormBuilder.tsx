@@ -42,7 +42,7 @@ const FormBuilder = ({ model, values, onSubmit, emitChange }: FormBuilderProps) 
       label: m.label || capitalize(m.name),
       onChange,
       type: m.contentType,
-      value: internalValues?.[internalValues.name],
+      value: internalValues?.[m.name] ?? '',
     };
 
     return <Input key={constantFields.name} {...constantFields} />;
@@ -52,7 +52,9 @@ const FormBuilder = ({ model, values, onSubmit, emitChange }: FormBuilderProps) 
     <form style={{ backgroundColor: 'inherit' }} onSubmit={submitForm}>
       {model.map(m => mapFields(m))}
 
-      <Button type="submit">Save</Button>
+      <Button type="submit" styles={{ marginTop: 'var(--mf-space-3)' }}>
+        Save
+      </Button>
     </form>
   );
 };
