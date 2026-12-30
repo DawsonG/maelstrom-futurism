@@ -49,11 +49,18 @@ try {
     const ready = [...pending.values()].filter(({ dependencies }) => !dependencies.some(name => pending.has(name)));
     if (ready.length === 0) throw new Error(`Circular dependency between: ${[...pending.keys()].join(', ')}`);
 
+    // After a failure, start nothing new but let running builds finish, so exiting leaves none behind.
     const queue = [...ready];
+    let failure;
     const worker = async () => {
-      for (let next = queue.shift(); next; next = queue.shift()) await build(next);
+      for (let next = queue.shift(); next && !failure; next = queue.shift()) {
+        await build(next).catch(error => {
+          failure ??= error;
+        });
+      }
     };
     await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+    if (failure) throw failure;
 
     for (const { name } of ready) pending.delete(name);
   }
