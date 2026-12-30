@@ -14,6 +14,7 @@ export const packageConfig = (
 ): UserConfig => {
   const { dependencies, peerDependencies } = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf-8'));
   const source = existsSync(resolve(dir, 'src')) ? 'src' : 'lib';
+  const externals = Object.keys({ ...dependencies, ...peerDependencies });
 
   return mergeConfig(
     {
@@ -21,7 +22,7 @@ export const packageConfig = (
       build: {
         lib: { entry: resolve(dir, source, 'index.ts'), formats: ['es'] },
         rollupOptions: {
-          external: Object.keys({ ...dependencies, ...peerDependencies }).map(name => new RegExp(`^${name}(/|$)`)),
+          external: (id: string) => externals.some(name => id === name || id.startsWith(`${name}/`)),
           output: { assetFileNames: 'assets/[name][extname]', entryFileNames: '[name].js' },
         },
       },
