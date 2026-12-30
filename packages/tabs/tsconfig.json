@@ -1,0 +1,10 @@
+{
+    "extends": "../../tsconfig.json",
+    "include": ["src"],
+    "compilerOptions": {
+        "outDir": "dist",
+        "jsxImportSource": "@emotion/react",
+        "declaration": true,
+        "declarationDir": "dist"
+    }
+}

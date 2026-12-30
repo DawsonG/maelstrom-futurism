@@ -19,13 +19,16 @@
   "dependencies": {
     "@maelstrom-futurism/button": "^0.11.4",
     "@maelstrom-futurism/core": "^0.11.4",
+    "@maelstrom-futurism/feedback": "^0.11.4",
     "@maelstrom-futurism/form": "^0.11.4",
+    "@maelstrom-futurism/icons": "^0.11.4",
     "@maelstrom-futurism/layout": "^0.11.4",
     "@maelstrom-futurism/modal": "^0.11.4",
     "@maelstrom-futurism/navbar": "^0.11.4",
     "@maelstrom-futurism/paper": "^0.11.4",
     "@maelstrom-futurism/sidebar": "^0.11.4",
     "@maelstrom-futurism/table": "^0.11.4",
+    "@maelstrom-futurism/tabs": "^0.11.4",
     "@maelstrom-futurism/tooltip": "^0.11.4"
   },
   "peerDependencies": {

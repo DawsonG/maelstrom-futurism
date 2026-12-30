@@ -1,0 +1,47 @@
+{
+  "name": "@maelstrom-futurism/feedback",
+  "version": "0.11.4",
+  "description": "Alerts and toast notifications",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "typings": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run --root ../.. packages/feedback/",
+    "test:dev": "vitest --root ../.. packages/feedback/",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "prepublishOnly": "npm run build"
+  },
+  "author": "Dawson Goodell <dawsong@osmstudios.com>",
+  "homepage": "https://mf.osmstudios.com",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DawsonG/maelstrom-futurism.git",
+    "directory": "packages/feedback"
+  },
+  "dependencies": {
+    "@maelstrom-futurism/core": "^0.11.4",
+    "@maelstrom-futurism/icons": "^0.11.4"
+  },
+  "peerDependencies": {
+    "@emotion/react": ">= 11.10.5",
+    "react": ">= 18.3.1",
+    "react-dom": ">= 18.3.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
