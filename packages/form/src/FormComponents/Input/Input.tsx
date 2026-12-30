@@ -1,5 +1,5 @@
-import React, { type CSSProperties, type HTMLInputTypeAttribute, useEffect, useRef, useState } from 'react';
-import { composeStyles, isSerializedStyles, type StyleOverride } from '@maelstrom-futurism/core';
+import React, { type HTMLInputTypeAttribute, useEffect, useRef, useState } from 'react';
+import { resolveStyles, type StyleOverride } from '@maelstrom-futurism/core';
 
 import {
   outsideContainer,
@@ -219,10 +219,7 @@ const Input = React.forwardRef(
     const isMaterial = variant === 'material';
     const additionalStyles = isMaterial ? materialStyledInput : normalStyledInput;
 
-    const emotionStyle =
-      styles && isSerializedStyles(styles) ? composeStyles(outsideContainer, styles) : outsideContainer;
-
-    const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
+    const resolvedStyles = resolveStyles(outsideContainer, styles);
 
     const effectiveMask = mask ?? (type === 'tel' ? DEFAULT_TEL_MASK : undefined);
 
@@ -271,7 +268,7 @@ const Input = React.forwardRef(
       ));
 
     return (
-      <div css={[emotionStyle, fullWidth && fullWidthStyle]} style={inlineStyle} className={className}>
+      <div css={[resolvedStyles.css, fullWidth && fullWidthStyle]} style={resolvedStyles.style} className={className}>
         <div
           css={[
             fcContainer,

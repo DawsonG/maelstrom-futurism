@@ -1,6 +1,6 @@
-import type { AnchorHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import { css as emotionCss } from '@emotion/react';
-import { composeStyles, isSerializedStyles, type StyleOverride } from '../utils/composeStyles';
+import { resolveStyles, type StyleOverride } from '../utils/composeStyles';
 
 type CardOwnProps = {
   children?: ReactNode;
@@ -80,9 +80,7 @@ const actionsStyle = emotionCss`
 const Card = ({ children, styles, href, image, actions, ...rest }: CardProps): ReactNode => {
   const base = href ? emotionCss`${cardBase}${interactiveCard}` : cardBase;
 
-  const emotionStyle = styles && isSerializedStyles(styles) ? composeStyles(base, styles) : base;
-
-  const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
+  const resolvedStyles = resolveStyles(base, styles);
 
   const content = (
     <>
@@ -94,14 +92,19 @@ const Card = ({ children, styles, href, image, actions, ...rest }: CardProps): R
 
   if (href) {
     return (
-      <a href={href} css={emotionStyle} style={inlineStyle} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>
+      <a
+        href={href}
+        css={resolvedStyles.css}
+        style={resolvedStyles.style}
+        {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}
+      >
         {content}
       </a>
     );
   }
 
   return (
-    <div css={emotionStyle} style={inlineStyle} {...(rest as HTMLAttributes<HTMLDivElement>)}>
+    <div css={resolvedStyles.css} style={resolvedStyles.style} {...(rest as HTMLAttributes<HTMLDivElement>)}>
       {content}
     </div>
   );

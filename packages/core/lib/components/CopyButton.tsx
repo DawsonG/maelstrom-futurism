@@ -1,6 +1,6 @@
-import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { css as emotionCss } from '@emotion/react';
-import { composeStyles, isSerializedStyles, type StyleOverride } from '../utils/composeStyles';
+import { resolveStyles, type StyleOverride } from '../utils/composeStyles';
 
 export interface CopyButtonTriggerProps {
   onClick: React.MouseEventHandler;
@@ -133,16 +133,21 @@ export const CopyButton = ({
     setIsCopied(true);
   };
 
-  const emotionStyle = styles && isSerializedStyles(styles) ? composeStyles(triggerStyle, styles) : triggerStyle;
-
-  const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
+  const resolvedStyles = resolveStyles(triggerStyle, styles);
 
   return (
     <span css={wrapperStyle} className={className}>
       {trigger ? (
         trigger({ onClick: handleClick, isCopied })
       ) : (
-        <button type="button" ref={triggerRef} css={emotionStyle} style={inlineStyle} onClick={handleClick} {...rest}>
+        <button
+          type="button"
+          ref={triggerRef}
+          css={resolvedStyles.css}
+          style={resolvedStyles.style}
+          onClick={handleClick}
+          {...rest}
+        >
           {children}
         </button>
       )}

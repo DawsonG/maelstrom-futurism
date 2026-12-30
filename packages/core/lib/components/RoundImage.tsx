@@ -1,6 +1,6 @@
-import type { CSSProperties, ImgHTMLAttributes, ReactNode } from 'react';
+import type { ImgHTMLAttributes, ReactNode } from 'react';
 import { css as emotionCss } from '@emotion/react';
-import { composeStyles, isSerializedStyles, type StyleOverride } from '../utils/composeStyles';
+import { resolveStyles, type StyleOverride } from '../utils/composeStyles';
 
 export type RoundImageShape = 'circle' | 'oval';
 
@@ -44,13 +44,9 @@ export const RoundImage = ({
 
   const roundImageBase = emotionCss`${baseStyle}${sizeStyle}`;
 
-  const emotionStyle = styles && isSerializedStyles(styles) ? composeStyles(roundImageBase, styles) : roundImageBase;
+  const resolvedStyles = resolveStyles(roundImageBase, styles, rest.style);
 
-  const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
-
-  const mergedStyle = inlineStyle || rest.style ? { ...inlineStyle, ...rest.style } : undefined;
-
-  return <img css={emotionStyle} style={mergedStyle} className={className} alt={alt} {...rest} />;
+  return <img css={resolvedStyles.css} className={className} alt={alt} {...rest} style={resolvedStyles.style} />;
 };
 
 export default RoundImage;

@@ -1,5 +1,5 @@
-import React, { type CSSProperties, useEffect, useRef } from 'react';
-import { composeStyles, isSerializedStyles, type StyleOverride } from '@maelstrom-futurism/core';
+import React, { useEffect, useRef } from 'react';
+import { resolveStyles, type StyleOverride } from '@maelstrom-futurism/core';
 
 import {
   outsideContainer,
@@ -106,10 +106,7 @@ const DateInput = React.forwardRef(
     const inputRef = useRef<HTMLInputElement>(null);
     const group = useRangeGroup();
 
-    const emotionStyle =
-      styles && isSerializedStyles(styles) ? composeStyles(outsideContainer, styles) : outsideContainer;
-
-    const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
+    const resolvedStyles = resolveStyles(outsideContainer, styles);
 
     const resolvedMin =
       rangeGroup === 'end' && group?.startValue ? group.startValue : (resolveDateBound(minDate) ?? min);
@@ -162,7 +159,7 @@ const DateInput = React.forwardRef(
     };
 
     return (
-      <div css={emotionStyle} style={inlineStyle} className={className}>
+      <div css={resolvedStyles.css} style={resolvedStyles.style} className={className}>
         <div css={[fcContainer, dateInputStyle, validationState && validationStyle(validationState)]}>
           <input
             id={name}

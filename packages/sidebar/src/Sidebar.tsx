@@ -6,9 +6,9 @@
  * Sidebar > Item > Item (A sidebar has items and those items have items)
  */
 
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { css } from '@emotion/react';
-import { composeStyles, isSerializedStyles, type StyleOverride } from '@maelstrom-futurism/core';
+import { composeStyles, resolveStyles, type StyleOverride } from '@maelstrom-futurism/core';
 
 import Heading from './Heading';
 import { SidebarContext } from './SidebarContext';
@@ -75,12 +75,10 @@ const Sidebar = ({ isClosable = false, isOpen = true, styles, className, childre
   // Compose all internal layers: base → open/closed state → consumer override
   const internalBase = composeStyles(sidebarContainer, isOpenState ? openStyle : closedStyle);
 
-  const emotionStyle = styles && isSerializedStyles(styles) ? composeStyles(internalBase, styles) : internalBase;
-
-  const inlineStyle = styles && !isSerializedStyles(styles) ? (styles as CSSProperties) : undefined;
+  const resolvedStyles = resolveStyles(internalBase, styles);
 
   return (
-    <aside css={emotionStyle} style={inlineStyle} className={className}>
+    <aside css={resolvedStyles.css} style={resolvedStyles.style} className={className}>
       <SidebarContext.Provider value={{ isOpen: isOpenState, setIsOpen: setIsOpenState, isClosable }}>
         {children}
       </SidebarContext.Provider>
