@@ -9,14 +9,14 @@
     "dist"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && npm run copy-files",
     "clean": "rm -Rf ./dist",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run --root ../.. packages/core/",
     "test:dev": "vitest --root ../.. packages/core/",
     "copy-files": "cp -r ./lib/styles/*.css ./lib/fonts ./dist",
-    "prepublishOnly": "npm run build && npm run copy-files"
+    "prepublishOnly": "npm run build"
   },
   "repository": {
     "type": "git",
@@ -37,5 +37,15 @@
     "react": ">= 18.3.1",
     "react-dom": ">= 18.3.1"
   },
-  "gitHead": "839026702c7b52490406b7ac80860b4877805658"
+  "gitHead": "839026702c7b52490406b7ac80860b4877805658",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./fonts.css": "./dist/fonts.css",
+    "./normalize.css": "./dist/normalize.css",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  }
 }

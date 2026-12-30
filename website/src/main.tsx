@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@maelstrom-futurism/core';
+import '@maelstrom-futurism/core/fonts.css';
 
 import Layout from './components/Layout.tsx';
 import App from './pages/App.tsx';

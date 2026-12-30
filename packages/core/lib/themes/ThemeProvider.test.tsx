@@ -39,3 +39,13 @@ test('follows OS theme changes while mounted', () => {
   act(() => notify());
   expect(screen.getByTestId('scheme').textContent).toBe('dark');
 });
+
+test('body text uses the themed sans font', () => {
+  render(
+    <ThemeProvider theme={light}>
+      <p>text</p>
+    </ThemeProvider>,
+  );
+  const css = [...document.querySelectorAll('style')].map(style => style.textContent).join('');
+  expect(css).toMatch(/body\s*{[^}]*font-family:\s*var\(--mf-font-sans\)/);
+});
