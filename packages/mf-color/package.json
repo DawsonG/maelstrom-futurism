@@ -4,7 +4,7 @@
   "description": "Color handling object for improving appearance in MF apps",
   "type": "module",
   "main": "dist/index.js",
-  "private": "true",
+  "private": true,
   "scripts": {
     "build": "vite build",
     "clean": "rm -Rf ./dist",
