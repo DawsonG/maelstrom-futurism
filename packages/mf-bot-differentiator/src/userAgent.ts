@@ -19,7 +19,7 @@ export const evaluateRealUserAgent = (agent?: string | null): Confidence => {
   if (!agent || (agent?.trim()?.length || 0) <= 0) return Confidence.NO;
 
   // Exclude crawlers that identify themselves with "Headless"
-  if (agent!.match(/Headless/gi)) return Confidence.NO;
+  if (agent.match(/Headless/gi)) return Confidence.NO;
 
   let conditionalChecks = 0;
   // All valid userAgent strings start with Mozilla/5.0

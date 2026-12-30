@@ -20,7 +20,6 @@ const getSizeStyle = (size?: Sizes): SerializedStyles | null => {
       return css`width: 900px;`;
     case 'xl':
       return css`width: 1100px;`;
-    case 'xs':
     default:
       return null;
   }
@@ -90,9 +89,10 @@ const ModalDialog = ({
   const resolvedStyles = resolveStyles(modalCss, styles);
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop has Escape as its keyboard equivalent.
     <dialog
       ref={dialogRef}
-      // Redundant for assistive tech, but consumers select on the attribute.
+      // biome-ignore lint/a11y/noRedundantRoles: redundant for assistive tech, but consumers select on the attribute.
       role="dialog"
       aria-labelledby={title ? titleId : undefined}
       aria-label={title ? undefined : ariaLabel}

@@ -66,7 +66,6 @@ const getColors = (bg?: string, border?: string, variant?: Variant) => {
         background-color: color-mix(in srgb, var(--mf-success) 40%, transparent);
         border: solid 1px var(--mf-success);
       `;
-    case 'normal':
     default:
       return emotionCss`
         background-color: ${bg || 'var(--mf-content)'};
@@ -97,6 +96,7 @@ const ContentBox = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new children can change whether the content overflows.
   useLayoutEffect(() => {
     if (!clampLines || !contentRef.current) return;
     setIsOverflowing(contentRef.current.scrollHeight > contentRef.current.clientHeight);

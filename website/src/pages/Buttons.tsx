@@ -5,7 +5,15 @@ import { Container } from '@maelstrom-futurism/layout';
 import CodeView from '../components/CodeView';
 
 const rightAlignStyle = css({ display: 'flex', justifyContent: 'flex-end' });
-const dropdownTriggerStyle = css({ cursor: 'pointer', textDecoration: 'underline' });
+const dropdownTriggerStyle = css({
+  padding: 0,
+  border: 'none',
+  background: 'none',
+  color: 'inherit',
+  font: 'inherit',
+  cursor: 'pointer',
+  textDecoration: 'underline',
+});
 const dropdownContentWithWidthStyle = css({
   padding: '12px',
   background: 'var(--mf-content)',
@@ -203,9 +211,9 @@ const handleSaveClick = () => {
       <div>
         <Dropdown
           trigger={({ toggle, isOpen }) => (
-            <span onClick={toggle} className={dropdownTriggerStyle}>
+            <button type="button" onClick={toggle} className={dropdownTriggerStyle}>
               {isOpen ? 'Close custom trigger' : 'Open custom trigger'}
-            </span>
+            </button>
           )}
         >
           {({ close }) => (

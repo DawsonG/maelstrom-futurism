@@ -3,6 +3,13 @@ import { composeStyles, isSerializedStyles, type StyleOverride } from '@maelstro
 
 import * as tooltipStyles from './Tooltip.styles';
 
+const positionStyles = {
+  top: tooltipStyles.top,
+  bottom: tooltipStyles.bottom,
+  left: tooltipStyles.left,
+  right: tooltipStyles.right,
+};
+
 export interface TooltipProps {
   content: ReactNode;
   children: ReactNode;
@@ -40,7 +47,7 @@ const Tooltip = ({
   // Consumer's override is then composed on top so it always wins.
   const internalBase = composeStyles(
     tooltipStyles.base,
-    isVisible ? [tooltipStyles[position], tooltipStyles.visible] : [tooltipStyles[position]],
+    isVisible ? [positionStyles[position], tooltipStyles.visible] : [positionStyles[position]],
   );
 
   const emotionStyle = styles && isSerializedStyles(styles) ? composeStyles(internalBase, styles) : internalBase;

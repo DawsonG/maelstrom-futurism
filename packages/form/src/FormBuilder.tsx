@@ -42,15 +42,10 @@ const FormBuilder = ({ model, values, onSubmit, emitChange }: FormBuilderProps) 
       label: m.label || capitalize(m.name),
       onChange,
       type: m.contentType,
-      value: internalValues && internalValues[internalValues.name],
+      value: internalValues?.[internalValues.name],
     };
 
-    switch (m.contentType) {
-      case 'text':
-      case 'tel':
-      default:
-        return <Input key={constantFields.name} {...constantFields} />;
-    }
+    return <Input key={constantFields.name} {...constantFields} />;
   };
 
   return (

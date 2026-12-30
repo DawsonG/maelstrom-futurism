@@ -14,6 +14,7 @@ export const labelList = css`
 `;
 
 export const labelStyle = css`
+  border: none;
   padding: 0.5em;
   margin-left: 0.2em;
   border-radius: 4px;

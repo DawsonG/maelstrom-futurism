@@ -47,6 +47,7 @@ const ContentBoxPage = () => {
           I stick to the top while you scroll.
         </Box>
         {Array.from({ length: 12 }, (_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list of filler lines.
           <p key={i} css={css`padding: 0 16px;`}>
             Scrollable content line {i + 1}. Keep scrolling to watch the box above pick up a shadow once it's stuck.
           </p>

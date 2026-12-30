@@ -1,4 +1,4 @@
-import { type ReactElement, useState, useRef, useEffect } from 'react';
+import type { ReactElement } from 'react';
 import styles from './Comparerator.module.scss';
 
 interface CompareratorProps {
@@ -6,7 +6,7 @@ interface CompareratorProps {
   rightImage: string;
 }
 
-const Comparerator = ({ leftImage, rightImage }: CompareratorProps): ReactElement => {
+const Comparerator = (_props: CompareratorProps): ReactElement => {
   return <div className={styles.container}></div>;
 };
 

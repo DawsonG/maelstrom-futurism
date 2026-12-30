@@ -100,7 +100,7 @@ export const ThemeProvider = ({ theme, darkTheme, colorScheme = 'auto', children
     setColorSchemeActual(next);
   };
 
-  const themeValue = colorSchemeActual === 'dark' ? darkTheme! : theme;
+  const themeValue = colorSchemeActual === 'dark' && darkTheme ? darkTheme : theme;
 
   const globalStyles = css`
         :root {

@@ -30,11 +30,11 @@ const Annotator: React.FC<IAnnotator> = ({ name, label, value, isEditable = true
     const selectionChangeHandler = () => {
       const selection = window.getSelection();
 
-      if (selection && selection.anchorNode && selection.anchorNode.parentNode === inputNode.current) {
+      if (selection?.anchorNode && selection.anchorNode.parentNode === inputNode.current) {
         setSelections(prevState => {
           const newSelection = {
             start: selection.anchorOffset,
-            end: (selection as any).extentOffset, // missing TS item
+            end: selection.focusOffset,
           };
 
           // Don't allow the selection to just grow and grow. Cap it at a reasonable level.
@@ -50,7 +50,7 @@ const Annotator: React.FC<IAnnotator> = ({ name, label, value, isEditable = true
     document.addEventListener('selectionchange', selectionChangeHandler, false);
 
     return () => document.removeEventListener('selectionchange', selectionChangeHandler);
-  }, [entities]);
+  }, []);
 
   const handleTextChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const oldText: string = text;
@@ -126,21 +126,20 @@ const Annotator: React.FC<IAnnotator> = ({ name, label, value, isEditable = true
       {label && <label htmlFor={name}>{label}</label>}
       <div css={styles.wrapper}>
         <div css={styles.labelList}>
-          {entityLabels &&
-            entityLabels.map(label => (
-              <span
-                key={label.name}
-                css={styles.labelStyle}
-                style={{
-                  backgroundColor: label.color,
-                  color: brightness(label.color) < 50 ? 'white' : 'black',
-                }}
-                role="button"
-                onClick={() => handleEntityClick(label)}
-              >
-                {label.name}
-              </span>
-            ))}
+          {entityLabels?.map(label => (
+            <button
+              type="button"
+              key={label.name}
+              css={styles.labelStyle}
+              style={{
+                backgroundColor: label.color,
+                color: brightness(label.color) < 50 ? 'white' : 'black',
+              }}
+              onClick={() => handleEntityClick(label)}
+            >
+              {label.name}
+            </button>
+          ))}
         </div>
 
         <div style={{ position: 'relative' }}>

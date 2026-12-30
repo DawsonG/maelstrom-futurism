@@ -43,10 +43,10 @@ const Column = ({
    * If one of these values is null we attempt to use the next largest so on until the largest size.
    * If no larger sizes are available we default to the smaller values.
    */
-  const xsWidth = xs ? baseWidth * xs + '%' : null;
-  const smWidth = sm ? baseWidth * sm + '%' : null;
-  const mdWidth = md ? baseWidth * md + '%' : null;
-  const lgWidth = lg ? baseWidth * lg + '%' : null;
+  const xsWidth = xs ? `${baseWidth * xs}%` : null;
+  const smWidth = sm ? `${baseWidth * sm}%` : null;
+  const mdWidth = md ? `${baseWidth * md}%` : null;
+  const lgWidth = lg ? `${baseWidth * lg}%` : null;
 
   const style = css`
         box-sizing: border-box;

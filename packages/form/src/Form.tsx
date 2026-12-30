@@ -24,6 +24,7 @@ export interface FormProps extends Omit<FormHTMLAttributes<HTMLFormElement>, 'on
    *  by field `name`) to display validation errors on the matching `Input`/
    *  `TextArea` children — anything else resolved/thrown clears prior
    *  errors. Takes precedence over `onSubmit` when both are given. */
+  // biome-ignore lint/suspicious/noConfusingVoidType: `undefined` would reject a separately declared `async` handler that returns nothing.
   onSubmitAjax?: (e: React.FormEvent<HTMLFormElement>) => Promise<{ fieldErrors?: AjaxFieldErrors } | void>;
 }
 

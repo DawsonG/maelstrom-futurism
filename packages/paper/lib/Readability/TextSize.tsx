@@ -5,10 +5,14 @@ import styles from './TextSize.module.scss';
 
 const TextSize = (): ReactNode => (
   <div className={styles.textSize}>
-    <label>Text Size</label>
+    <span>Text Size</span>
     <div className={styles.textSizeBar}>
-      <button className={styles.smallerButton}>A</button>
-      <button className={styles.largerButton}>A</button>
+      <button type="button" className={styles.smallerButton} aria-label="Smaller text">
+        A
+      </button>
+      <button type="button" className={styles.largerButton} aria-label="Larger text">
+        A
+      </button>
     </div>
   </div>
 );

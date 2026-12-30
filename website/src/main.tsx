@@ -148,7 +148,10 @@ const router = createBrowserRouter([
   },
 ]);
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root');
+if (!root) throw new Error('The page has no #root element.');
+
+createRoot(root).render(
   <StrictMode>
     <ThemeProvider theme={createTheme('nordLight')} darkTheme={createTheme('nordDark')}>
       <RouterProvider router={router} />

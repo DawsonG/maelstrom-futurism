@@ -15,7 +15,7 @@ const PageNavbar = () => (
     <p>Renders a top navigation bar</p>
 
     <div style={blockStyle}>
-      <Navbar brand={<h1></h1>} />
+      <Navbar />
     </div>
 
     <p></p>

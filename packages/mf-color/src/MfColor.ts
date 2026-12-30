@@ -29,7 +29,9 @@ const RGBA_NUMBER_MATCH =
   /rgba?[( ]?(?<r>[01]?\d\d?|2[0-4]\d|25[0-5])\W+(?<g>[01]?\d\d?|2[0-4]\d|25[0-5])\W+(?<b>[01]?\d\d?|2[0-4]\d|25[0-5])\W+(?<a>0?\.\d+|[0-1])\)?$/g;
 
 // Single line utility functions
-const isString = (testValue: any): boolean => Object.prototype.toString.call(testValue) === '[object String]';
+const isString = (testValue: unknown): testValue is string =>
+  Object.prototype.toString.call(testValue) === '[object String]';
+const matchGroups = (pattern: RegExp, value: string) => new RegExp(pattern).exec(value)?.groups ?? {};
 const testInRange = (num: number, min: number, max: number) => num >= min && num <= max;
 const round = (num: number) => Math.round((num + Number.EPSILON) * 100) / 100;
 
@@ -40,30 +42,30 @@ export default class MfColor {
   constructor(colorStr: string | RgbaColor) {
     if (isString(colorStr)) {
       let hexColor = '';
-      const color = MfColor.normalizeHex(colorStr as string);
+      const color = MfColor.normalizeHex(colorStr);
 
       if (this.colorNameMap[color]) {
         hexColor = this.colorNameMap[color];
       } else if (MfColor.isValidHex(`#${color}`)) {
         hexColor = color;
       } else if (this.isRgb(color)) {
-        const colorFromRgb = new RegExp(RGB_NUMBER_MATCH).exec(color)!.groups!;
+        const colorFromRgb = matchGroups(RGB_NUMBER_MATCH, color);
 
         this._color = {
-          r: parseInt(colorFromRgb.r),
-          g: parseInt(colorFromRgb.g),
-          b: parseInt(colorFromRgb.b),
+          r: parseInt(colorFromRgb.r, 10),
+          g: parseInt(colorFromRgb.g, 10),
+          b: parseInt(colorFromRgb.b, 10),
         };
 
         this._originalColor = { ...this._color };
         return;
       } else if (this.isRgba(color)) {
-        const colorFromRgb = new RegExp(RGBA_NUMBER_MATCH).exec(color)!.groups!;
+        const colorFromRgb = matchGroups(RGBA_NUMBER_MATCH, color);
 
         this._color = {
-          r: parseInt(colorFromRgb.r),
-          g: parseInt(colorFromRgb.g),
-          b: parseInt(colorFromRgb.b),
+          r: parseInt(colorFromRgb.r, 10),
+          g: parseInt(colorFromRgb.g, 10),
+          b: parseInt(colorFromRgb.b, 10),
           a: parseFloat(colorFromRgb.a),
         };
         this._originalColor = { ...this._color };
@@ -74,7 +76,7 @@ export default class MfColor {
 
       this._color = MfColor.hexToRgbaColor(hexColor);
     } else {
-      this._color = colorStr as RgbaColor;
+      this._color = colorStr;
     }
 
     this._originalColor = { ...this._color }; // copy the color this was created with
@@ -277,7 +279,7 @@ export default class MfColor {
     const colorGroups = new RegExp(RGB_NUMBER_MATCH).exec(value)?.groups;
 
     if (!colorGroups || Object.keys(colorGroups).length !== 3) return false;
-    if (!['r', 'g', 'b'].every(key => testInRange(parseInt(colorGroups[key]), 0, 255))) return false;
+    if (!['r', 'g', 'b'].every(key => testInRange(parseInt(colorGroups[key], 10), 0, 255))) return false;
     if (colorGroups.a !== undefined) return false; // this should fail this but pass isRgba
     return true;
   }
@@ -295,7 +297,7 @@ export default class MfColor {
     const colorGroups = new RegExp(RGBA_NUMBER_MATCH).exec(value)?.groups;
 
     if (!colorGroups || Object.keys(colorGroups).length !== 4) return false;
-    if (!['r', 'g', 'b'].every(key => testInRange(parseInt(colorGroups[key]), 0, 255))) return false;
+    if (!['r', 'g', 'b'].every(key => testInRange(parseInt(colorGroups[key], 10), 0, 255))) return false;
     return testInRange(parseFloat(colorGroups.a), 0, 1);
   }
 

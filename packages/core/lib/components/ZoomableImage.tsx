@@ -109,6 +109,7 @@ export const ZoomableImage = ({ styles, className, alt, onClick, ...rest }: Zoom
 
       {isOpen &&
         ReactDOM.createPortal(
+          // biome-ignore lint/a11y/useKeyWithClickEvents: a click anywhere closes the zoom, and Escape does the same from the keyboard.
           <dialog
             ref={overlayRef}
             css={overlay}

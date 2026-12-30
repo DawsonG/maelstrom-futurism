@@ -148,6 +148,7 @@ export const AccordionItem = ({ title, children, defaultOpen, className }: Accor
   const context = useContext(AccordionContext);
   const [standaloneOpen, setStandaloneOpen] = useState(!!defaultOpen);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `defaultOpen` applies once; re-running on context changes would reopen closed items.
   useEffect(() => {
     if (context && defaultOpen) context.openByDefault(id);
   }, []);

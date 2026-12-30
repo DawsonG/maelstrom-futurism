@@ -109,6 +109,7 @@ const OtpInput = ({
       <input type="hidden" name={name} value={digits.join('')} />
       {digits.map((digit, index) => (
         <input
+          // biome-ignore lint/suspicious/noArrayIndexKey: each cell is a fixed position in the code.
           key={index}
           ref={el => {
             inputRefs.current[index] = el;
@@ -120,6 +121,7 @@ const OtpInput = ({
           maxLength={1}
           value={digit}
           disabled={disabled}
+          // biome-ignore lint/a11y/noAutofocus: only when the consumer asks for it with the `autoFocus` prop.
           autoFocus={autoFocus && index === 0}
           aria-label={`Digit ${index + 1} of ${length}`}
           onChange={e => handleChange(index, e.target.value)}

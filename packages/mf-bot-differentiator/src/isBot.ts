@@ -8,7 +8,7 @@ export interface ProtectionMethodFlags {
   cssSupported?: boolean;
 }
 
-export const defaultMethodFlags: ProtectionMethodFlags = {
+export const defaultMethodFlags: Required<ProtectionMethodFlags> = {
   userAgent: true,
   resolutionCheck: false,
   imageResolver: false,
@@ -37,8 +37,7 @@ const isBot = async (methodFlags: ProtectionMethodFlags) => {
   // final decision is "did the majority of available evidence point to a bot".
   let score = 0;
   let maxScore = 0;
-  const getValueOrDefault = (key: keyof ProtectionMethodFlags): boolean =>
-    methodFlags[key] === undefined ? defaultMethodFlags[key]! : methodFlags[key];
+  const getValueOrDefault = (key: keyof ProtectionMethodFlags): boolean => methodFlags[key] ?? defaultMethodFlags[key];
 
   if (getValueOrDefault('userAgent')) {
     // evaluateRealUserAgent is a *realness* score (higher == more human),

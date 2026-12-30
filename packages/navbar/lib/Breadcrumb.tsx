@@ -28,6 +28,7 @@ const Breadcrumb = ({ items, className }: BreadcrumbProps): ReactNode => {
         const isCurrent = index === items.length - 1;
 
         return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: labels can repeat, and a trail's items are positional.
           <li key={`${item.label}-${index}`} className={styles.item}>
             {item.href && !isCurrent ? (
               <a href={item.href} onClick={item.onClick} className={styles.link}>

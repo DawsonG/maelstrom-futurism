@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
-import { existsSync, readdirSync } from 'fs';
-import { resolve } from 'path';
+import { existsSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react-swc';
 import svgr from 'vite-plugin-svgr';
 

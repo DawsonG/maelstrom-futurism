@@ -132,6 +132,7 @@ describe('Modal', () => {
     render(
       <StrictMode>
         <Modal title="T" isShowing hide={() => {}}>
+          {/* biome-ignore lint/a11y/noAutofocus: this tests autoFocus support. */}
           <input aria-label="Name" autoFocus />
         </Modal>
       </StrictMode>,

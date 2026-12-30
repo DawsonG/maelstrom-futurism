@@ -1,7 +1,7 @@
-import fs from 'fs';
-import path from 'path';
-import { execSync } from 'child_process';
-import readline from 'readline';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execSync } from 'node:child_process';
+import readline from 'node:readline';
 import { printHeader } from './utils.js';
 import { syncInternalDependencies } from './versions.js';
 
@@ -117,7 +117,7 @@ const publish = async () => {
 
   // 3. Update root package.json
   rootPkg.version = newVersion;
-  fs.writeFileSync(path.join(ROOT, 'package.json'), JSON.stringify(rootPkg, null, 2) + '\n');
+  fs.writeFileSync(path.join(ROOT, 'package.json'), `${JSON.stringify(rootPkg, null, 2)}\n`);
   console.log('  ✓ root package.json');
 
   // 4. Update all publishable packages
@@ -126,7 +126,7 @@ const publish = async () => {
     const pkgPath = path.join(PACKAGES_DIR, dir, 'package.json');
     const pkg = syncInternalDependencies(JSON.parse(fs.readFileSync(pkgPath, 'utf-8')), newVersion);
     pkg.version = newVersion;
-    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+    fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
     console.log(`  ✓ ${pkg.name}`);
   }
 

@@ -115,6 +115,7 @@ const DateInput = React.forwardRef(
       rangeGroup === 'end' && group?.startValue ? group.startValue : (resolveDateBound(minDate) ?? min);
     const resolvedMax = resolveDateBound(maxDate) ?? max;
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: seeds the range group with the initial value, once.
     useEffect(() => {
       if (rangeGroup === 'start' && group) {
         group.setStartValue(inputRef.current?.value || undefined);

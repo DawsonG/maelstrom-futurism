@@ -98,6 +98,7 @@ const TextArea = ({
     if (el) applyCustomValidity(el, errorMessages);
   }, [errorMessages]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new `value` changes the height to fit.
   useEffect(() => {
     if (!autosize || !textareaRef.current) return;
 

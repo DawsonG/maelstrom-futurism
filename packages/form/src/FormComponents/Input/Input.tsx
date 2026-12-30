@@ -189,6 +189,7 @@ const Input = React.forwardRef(
       if (!hasCustomError) applyAllowedDomains(el, type, allowedDomains, allowedDomainsMessage);
     };
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: these are the props `runValidation` reads.
     useEffect(() => {
       const input = inputRef.current;
       if (input) runValidation(input);

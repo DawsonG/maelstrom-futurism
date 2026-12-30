@@ -51,6 +51,7 @@ const ReadabilityBar = ({
   onSpacingChange,
 }: ReadabilityBarProps): ReactElement => {
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border, padding and minimum width.
     <div className={styles.readabilityBar} role="group" aria-label="Reading preferences">
       {/* Font family */}
       <div className={styles.group}>
