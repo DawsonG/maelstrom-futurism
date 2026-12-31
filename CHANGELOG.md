@@ -46,6 +46,7 @@
   `FormBuilder` `submitLabel`. `TextArea` takes `helpText`, `variant`, `styles`, `className` and a `ref`. `Combobox`
   passes other input attributes, such as `data-*` and `aria-describedby`, to its text field.
 - The `InputProps` and `TextAreaProps` types are exported.
+- `CopyButton`: `failedMessage` and `onCopyError` props, and `hasFailed` for a custom `trigger`.
 - `Accordion` can be controlled with `value` and `onChange` (and opened with `defaultValue`); items take a `value` to
   name them. A standalone `AccordionItem` takes `open` and `onOpenChange`.
 
@@ -93,6 +94,9 @@
 - `Table`'s pager, density and row-action buttons no longer submit an enclosing form.
 - `Box` no longer writes its style props to the DOM as attributes.
 - `ZoomableImage` returns focus to the thumbnail when the zoom closes.
+- `CopyButton` shows a failure message when copying fails, instead of an unhandled rejection (or a `TypeError` on
+  pages without https). A `targetId` or `targetRef` with no element fails instead of copying the button's label, and
+  each click restarts the message's timer.
 - Releasing a new minor version no longer leaves apps with two copies of `core`.
 
 ## 0.11.4

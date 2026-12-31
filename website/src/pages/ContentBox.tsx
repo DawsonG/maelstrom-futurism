@@ -107,7 +107,9 @@ const ContentBoxPage = () => {
         <code>CopyButton</code> copies text on click and shows a transient "Copied!" bubble on success. By default it
         renders a plain trigger button; pass a <code>trigger</code> render prop to use the MF <code>Button</code> (or
         any other clickable component) instead. Copy source is <code>text</code> for an explicit value, or{' '}
-        <code>targetId</code>/<code>targetRef</code> to copy another element's text content.
+        <code>targetId</code>/<code>targetRef</code> to copy another element's text content. If the copy fails — the
+        browser refuses, the page isn't on https, or the target element is missing — the bubble shows{' '}
+        <code>failedMessage</code> ("Copy failed") and <code>onCopyError</code> receives the reason.
       </p>
       <CodeView>{`<CopyButton
     text="npm install @maelstrom-futurism/core"
