@@ -21,6 +21,15 @@ export interface AccordionProps {
    */
   allowMultiple?: boolean;
 
+  /** The open items' `value`s (controlled) */
+  value?: string[];
+
+  /** The initially open items' `value`s (uncontrolled). Items' `defaultOpen` also works. */
+  defaultValue?: string[];
+
+  /** Called with the open items' `value`s when an item is opened or closed */
+  onChange?: (value: string[]) => void;
+
   /** className applied to the outer container */
   className?: string;
 }
@@ -33,26 +42,36 @@ const accordionContainer = css`
     border: solid var(--mf-border-width-thin) var(--mf-secondary);
 `;
 
-const Accordion = ({ children, allowMultiple, className }: AccordionProps): React.ReactNode => {
-  const [openItems, setOpenItems] = useState<Set<string>>(new Set());
+const Accordion = ({
+  children,
+  allowMultiple,
+  value,
+  defaultValue,
+  onChange,
+  className,
+}: AccordionProps): React.ReactNode => {
+  const [internalOpenItems, setInternalOpenItems] = useState<Set<string>>(() => new Set(defaultValue));
+  const isControlled = value !== undefined;
+  const openItems = isControlled ? new Set(value) : internalOpenItems;
 
   const toggle = (id: string) => {
-    setOpenItems(prev => {
-      const isOpen = prev.has(id);
+    const isOpen = openItems.has(id);
+    let next: Set<string>;
+    if (allowMultiple) {
+      next = new Set(openItems);
+      if (isOpen) next.delete(id);
+      else next.add(id);
+    } else {
+      next = isOpen ? new Set() : new Set([id]);
+    }
 
-      if (allowMultiple) {
-        const next = new Set(prev);
-        if (isOpen) next.delete(id);
-        else next.add(id);
-        return next;
-      }
-
-      return isOpen ? new Set() : new Set([id]);
-    });
+    if (!isControlled) setInternalOpenItems(next);
+    onChange?.([...next]);
   };
 
   const openByDefault = (id: string) => {
-    setOpenItems(prev => {
+    if (isControlled) return;
+    setInternalOpenItems(prev => {
       if (prev.has(id)) return prev;
       return allowMultiple ? new Set(prev).add(id) : new Set([id]);
     });
@@ -73,8 +92,17 @@ export interface AccordionItemProps {
 
   children?: React.ReactNode;
 
+  /** Names the item in its `Accordion`'s `value`. Defaults to a generated id. */
+  value?: string;
+
   /** Open on first render (uncontrolled) */
   defaultOpen?: boolean;
+
+  /** Whether a standalone item is open (controlled). Inside an `Accordion`, use its `value`. */
+  open?: boolean;
+
+  /** Called when a standalone item is opened or closed */
+  onOpenChange?: (open: boolean) => void;
 
   /** className applied to the item's outer wrapper */
   className?: string;
@@ -143,10 +171,20 @@ const panelContent = css`
     color: var(--mf-text);
 `;
 
-export const AccordionItem = ({ title, children, defaultOpen, className }: AccordionItemProps): React.ReactNode => {
-  const id = useId();
+export const AccordionItem = ({
+  title,
+  children,
+  value,
+  defaultOpen,
+  open,
+  onOpenChange,
+  className,
+}: AccordionItemProps): React.ReactNode => {
+  const generatedId = useId();
+  const id = value ?? generatedId;
   const context = useContext(AccordionContext);
-  const [standaloneOpen, setStandaloneOpen] = useState(!!defaultOpen);
+  const [internalOpen, setInternalOpen] = useState(!!defaultOpen);
+  const standaloneOpen = open ?? internalOpen;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `defaultOpen` applies once; re-running on context changes would reopen closed items.
   useEffect(() => {
@@ -156,8 +194,12 @@ export const AccordionItem = ({ title, children, defaultOpen, className }: Accor
   const isOpen = context ? context.openItems.has(id) : standaloneOpen;
 
   const handleToggle = () => {
-    if (context) context.toggle(id);
-    else setStandaloneOpen(prev => !prev);
+    if (context) {
+      context.toggle(id);
+      return;
+    }
+    if (open === undefined) setInternalOpen(!standaloneOpen);
+    onOpenChange?.(!standaloneOpen);
   };
 
   return (

@@ -46,6 +46,8 @@
   `FormBuilder` `submitLabel`. `TextArea` takes `helpText`, `variant`, `styles`, `className` and a `ref`. `Combobox`
   passes other input attributes, such as `data-*` and `aria-describedby`, to its text field.
 - The `InputProps` and `TextAreaProps` types are exported.
+- `Accordion` can be controlled with `value` and `onChange` (and opened with `defaultValue`); items take a `value` to
+  name them. A standalone `AccordionItem` takes `open` and `onOpenChange`.
 
 ### Fixed
 
@@ -78,6 +80,11 @@
 - `DropZone` keeps chosen files in its file input, so a native form post sends them. Without `multiple`, it previews
   only the file it keeps, and its drag highlight no longer flickers.
 - `OtpInput` cells can be typed over, and a code autofilled from a text message fills every cell.
+- `Grid` lines up with its container's edges: it no longer ends 1rem short on the right, and has no card radius.
+- `Container` keeps the horizontal part of its `padding` prop.
+- `PageLayout` no longer adds a horizontal scrollbar when the page has a vertical one, fits the visible height on mobile,
+  and fills the height the navbar leaves whatever the navbar's size.
+- `Column` with `topBorder` no longer breaks its smallest breakpoint's width.
 - `ThemeProvider` follows OS theme changes while the page is open, and body text uses the theme's `fonts.sans`.
 - `Button`'s ripple starts under the pointer on scrolled pages.
 - `CountUp` animates when its `value` changes later.

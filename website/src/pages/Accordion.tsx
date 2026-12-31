@@ -1,7 +1,26 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Accordion, AccordionItem, Container } from '@maelstrom-futurism/layout';
 
 import CodeView from '../components/CodeView';
+
+const ControlledDemo = () => {
+  const [open, setOpen] = useState<string[]>(['a']);
+  return (
+    <>
+      <Accordion allowMultiple value={open} onChange={setOpen}>
+        <AccordionItem value="a" title="Section A">
+          Content A
+        </AccordionItem>
+        <AccordionItem value="b" title="Section B">
+          Content B
+        </AccordionItem>
+      </Accordion>
+      <button type="button" onClick={() => setOpen([])}>
+        Collapse all
+      </button>
+    </>
+  );
+};
 
 const AccordionPage = (): ReactNode => (
   <Container>
@@ -80,6 +99,23 @@ const FormControl = () => (
       <AccordionItem title="Section B">Content B</AccordionItem>
       <AccordionItem title="Section C">Content C</AccordionItem>
     </Accordion>
+
+    <h2>Controlled</h2>
+    <p>
+      Give each item a <code>value</code>, then pass the open items' values to <code>Accordion</code>'s{' '}
+      <code>value</code> and update them from <code>onChange</code>. A standalone item takes <code>open</code> and{' '}
+      <code>onOpenChange</code> instead.
+    </p>
+
+    <CodeView>{`const [open, setOpen] = useState<string[]>(['a']);
+
+<Accordion allowMultiple value={open} onChange={setOpen}>
+    <AccordionItem value="a" title="Section A">Content A</AccordionItem>
+    <AccordionItem value="b" title="Section B">Content B</AccordionItem>
+</Accordion>
+<button type="button" onClick={() => setOpen([])}>Collapse all</button>`}</CodeView>
+
+    <ControlledDemo />
 
     <h2>Standalone Item</h2>
     <p>
