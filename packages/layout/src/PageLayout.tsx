@@ -11,12 +11,15 @@ const pageLayoutStyle = css`
     flex-direction: column;
     width: 100%;
     height: 100vh;
+    height: 100dvh;
 `;
 
+// Fills the height the navbar leaves, whatever the navbar's actual height.
 const contentStyle = css`
     display: flex;
-    width: 100vw;
-    height: calc(100vh - var(--mf-navbar-height));
+    flex: 1;
+    min-height: 0;
+    width: 100%;
 `;
 
 interface PageLayoutProps {
