@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { Box, type BoxProps } from '@maelstrom-futurism/core';
+import { Box, type BoxProps, isSerializedStyles } from '@maelstrom-futurism/core';
 import type { ReactNode, ReactElement } from 'react';
 import type { ColumnProps } from './Column';
 
@@ -12,40 +12,26 @@ export interface GridProps extends Omit<BoxProps, 'css' | 'children' | 'primativ
   children: ReactElement<ColumnProps> | ReactElement<ColumnProps>[];
 }
 
-const Grid = ({ children, direction, justifyContent, ...rest }: GridProps): ReactNode => {
-  /**
-   * Test to make sure this layout is following the rules
-   * 1) Only Columns can be children
-   * 2) There are 12 columns split between up to 12 Columns
-   */
-  /*
-    const arrayChildren = Children.toArray(children);
-    // let columnCount = 0;
-    arrayChildren.forEach(child => {
-        // Ensure we're looking at a column
-        if (!(child instanceof Column)) {
-            throw new Error('All direct children of <Grid/> must be <Column/>');
-        }
-
-        // const childProps = child.props as ColumnProps;
-        // columnCount += childProps.xs;
-    });
-    */
-
+const Grid = ({ children, direction, justifyContent, styles, style, ...rest }: GridProps): ReactNode => {
+  // Composed after Box's own styles, so Box's full width and card radius don't apply.
   const gridStyle = css`
         display: flex;
         flex: 0 1 auto;
         flex-direction: ${direction || 'row'};
         flex-wrap: wrap;
         ${justifyContent && `justify-content: ${justifyContent};`}
-        margin-right: -0.5rem;
-        margin-left: -0.5rem;
+        ${!(rest.margin ?? rest.m) && 'margin-right: -0.5rem; margin-left: -0.5rem;'}
+        border-radius: 0;
 
         background-color: inherit;
     `;
 
+  const isEmotion = isSerializedStyles(styles);
+  const composedStyles = isEmotion ? [gridStyle, ...(Array.isArray(styles) ? styles : [styles])] : gridStyle;
+  const inlineStyle = styles && !isEmotion ? { ...styles, ...style } : style;
+
   return (
-    <Box css={gridStyle} {...rest}>
+    <Box {...rest} width={rest.width ?? rest.w ?? 'auto'} styles={composedStyles} style={inlineStyle}>
       {children}
     </Box>
   );
