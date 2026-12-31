@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import {
   container,
@@ -32,7 +32,11 @@ export interface DropZoneProps {
   /** Allow selecting/dropping more than one file */
   multiple?: boolean;
 
-  /** The file input's `accept` attribute, also applied to dropped files. */
+  /** Require a file before the form can be submitted */
+  required?: boolean;
+
+  /** The file input's `accept` attribute. It's also checked for dropped files, and for files chosen
+   *  in the picker with its "All files" option. */
   accept?: string;
 
   /** Maximum size (in bytes) allowed per file. Files over this size are rejected. */
@@ -41,7 +45,7 @@ export interface DropZoneProps {
   /** Called whenever the selected file list changes, with the full current list */
   onChange?: (files: File[]) => void;
 
-  /** Called with a human-readable message when a file is rejected (over `maxSize`, or dropped and not matching `accept`) */
+  /** Called with a human-readable message when a file is rejected (over `maxSize`, or not matching `accept`) */
   onError?: (message: string) => void;
 
   /** className applied to the outer container */
@@ -72,18 +76,38 @@ const DropZone = ({
   label,
   helpText,
   multiple,
+  required,
   accept,
   maxSize,
   onChange,
   onError,
   className,
 }: DropZoneProps) => {
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const dragDepth = useRef(0);
   const [files, setFiles] = useState<TrackedFile[]>([]);
   const [isDragActive, setIsDragActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const filesRef = useRef(files);
   filesRef.current = files;
+
+  // Puts the chosen files in the file input, so a native form post sends them and `required` sees them.
+  const syncInput = (tracked: TrackedFile[]) => {
+    const input = inputRef.current;
+    if (!input) return;
+    if (typeof DataTransfer === 'undefined') {
+      input.value = '';
+      return;
+    }
+    const transfer = new DataTransfer();
+    for (const { file } of tracked) transfer.items.add(file);
+    input.files = transfer.files;
+  };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `syncInput` only reads the ref.
+  useEffect(() => syncInput(files), [files]);
 
   useEffect(
     () => () => {
@@ -94,8 +118,7 @@ const DropZone = ({
     [],
   );
 
-  const addFiles = (incoming: FileList | File[], acceptRules?: string) => {
-    const incomingArray = Array.from(incoming);
+  const addFiles = (incoming: File[]) => {
     const accepted: TrackedFile[] = [];
 
     let lastError: string | null = null;
@@ -104,8 +127,10 @@ const DropZone = ({
       onError?.(message);
     };
 
-    for (const file of incomingArray) {
-      if (!isAccepted(file, acceptRules)) {
+    for (const file of incoming) {
+      if (!multiple && accepted.length > 0) break;
+
+      if (!isAccepted(file, accept)) {
         reject(`"${file.name}" is not an accepted file type`);
         continue;
       }
@@ -125,7 +150,7 @@ const DropZone = ({
     setError(lastError);
     if (accepted.length === 0) return;
 
-    const next = multiple ? [...files, ...accepted] : accepted.slice(0, 1);
+    const next = multiple ? [...files, ...accepted] : accepted;
 
     if (!multiple) {
       files.forEach(f => {
@@ -138,24 +163,33 @@ const DropZone = ({
   };
 
   const handleInputChange: React.ChangeEventHandler<HTMLInputElement> = e => {
-    if (e.target.files && e.target.files.length > 0) addFiles(e.target.files);
-    e.target.value = '';
+    const picked = Array.from(e.target.files ?? []);
+    // Restores the input when the picker was cancelled or every file is rejected.
+    syncInput(files);
+    if (picked.length > 0) addFiles(picked);
   };
 
   const handleDrop: React.DragEventHandler<HTMLDivElement> = e => {
     e.preventDefault();
+    dragDepth.current = 0;
     setIsDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) addFiles(e.dataTransfer.files, accept);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) addFiles(Array.from(e.dataTransfer.files));
+  };
+
+  const handleDragEnter: React.DragEventHandler<HTMLDivElement> = e => {
+    e.preventDefault();
+    dragDepth.current += 1;
+    setIsDragActive(true);
   };
 
   const handleDragOver: React.DragEventHandler<HTMLDivElement> = e => {
     e.preventDefault();
-    setIsDragActive(true);
   };
 
-  const handleDragLeave: React.DragEventHandler<HTMLDivElement> = e => {
-    e.preventDefault();
-    setIsDragActive(false);
+  // Moving between the zone's own elements fires a leave for each, so only the last leave counts.
+  const handleDragLeave: React.DragEventHandler<HTMLDivElement> = () => {
+    dragDepth.current = Math.max(0, dragDepth.current - 1);
+    if (dragDepth.current === 0) setIsDragActive(false);
   };
 
   const handleRemove = (index: number) => {
@@ -169,12 +203,13 @@ const DropZone = ({
 
   return (
     <div css={container} className={className}>
-      {label && <label htmlFor={name}>{label}</label>}
+      {label && <label htmlFor={inputId}>{label}</label>}
 
       {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/noNoninteractiveElementInteractions: dropping is a mouse shortcut; the file input inside is the keyboard path. */}
       <div
         css={dropZone(isDragActive, !!error)}
         onDrop={handleDrop}
+        onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
       >
@@ -182,7 +217,16 @@ const DropZone = ({
           {isDragActive ? 'Drop files here' : 'Drag & drop files here, or click to browse'}
         </span>
         {accept && <span css={dropZoneHint}>{accept}</span>}
-        <input id={name} name={name} type="file" multiple={multiple} accept={accept} onChange={handleInputChange} />
+        <input
+          ref={inputRef}
+          id={inputId}
+          name={name}
+          type="file"
+          multiple={multiple}
+          required={required}
+          accept={accept}
+          onChange={handleInputChange}
+        />
       </div>
 
       {files.length > 0 && (

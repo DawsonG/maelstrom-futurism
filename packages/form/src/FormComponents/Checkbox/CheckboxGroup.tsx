@@ -1,4 +1,5 @@
 import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { checkboxGroupContainer, groupLabel, helpText as helpTextCss, optionsContainer } from './styles';
 import Checkbox, { type CheckboxVariant } from './Checkbox';
@@ -51,9 +52,15 @@ export interface CheckboxGroupProps {
   onChange?: (values: string[]) => void;
 
   /**
-   * Is at least one selection required? Used by FormValidator
+   * Require at least one checked option before the form can be submitted
    */
   required?: boolean;
+
+  /**
+   * The validation message shown when `required` and nothing is checked.
+   * Defaults to 'Select at least one option.'
+   */
+  requiredMessage?: string;
 
   /**
    * 'default' renders standard material-style checkboxes; 'switch' renders
@@ -71,13 +78,23 @@ const CheckboxGroup = ({
   defaultValue,
   onChange,
   required,
+  requiredMessage = 'Select at least one option.',
   variant,
 }: CheckboxGroupProps) => {
+  const [internalValue, setInternalValue] = useState(defaultValue ?? []);
+  const checkedValues = value ?? internalValue;
+  const firstEnabled = options.find(option => !option.disabled);
+  const firstEnabledRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    firstEnabledRef.current?.setCustomValidity(required && checkedValues.length === 0 ? requiredMessage : '');
+  }, [required, requiredMessage, checkedValues.length]);
+
   const handleChange = (e: React.FormEvent<HTMLInputElement>) => {
-    if (!onChange || !value) return;
     const target = e.target as HTMLInputElement;
-    const next = target.checked ? [...value, target.value] : value.filter(v => v !== target.value);
-    onChange(next);
+    const next = target.checked ? [...checkedValues, target.value] : checkedValues.filter(v => v !== target.value);
+    if (value === undefined) setInternalValue(next);
+    onChange?.(next);
   };
 
   return (
@@ -92,6 +109,7 @@ const CheckboxGroup = ({
         {options.map(option => (
           <Checkbox
             key={option.value}
+            ref={option === firstEnabled ? firstEnabledRef : undefined}
             name={name}
             value={option.value}
             label={option.label}

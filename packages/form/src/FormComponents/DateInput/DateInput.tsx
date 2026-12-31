@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { resolveStyles, type StyleOverride } from '@maelstrom-futurism/core';
 
 import {
@@ -19,6 +19,7 @@ import {
   type BusinessHours,
 } from './dateHelpers';
 import { useRangeGroup } from './RangeGroupContext';
+import { mergeRefs, useFormReset } from '../refs';
 
 export interface DateInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'placeholder'> {
   /** 'date' or 'time' input (Required) */
@@ -39,27 +40,32 @@ export interface DateInputProps extends Omit<React.InputHTMLAttributes<HTMLInput
   /** Message displayed below the field when a validationState is set */
   validationMessage?: string;
 
-  /** Earliest allowed date. Pass `"today"` or an ISO date string (`YYYY-MM-DD`). Clears out-of-range values on change. */
+  /** Earliest allowed date. Pass `"today"` or an ISO date string (`YYYY-MM-DD`). Sets the native `min`, so an earlier value fails validation. */
   minDate?: DateBound;
 
-  /** Latest allowed date. Pass `"today"` or an ISO date string (`YYYY-MM-DD`). Clears out-of-range values on change. */
+  /** Latest allowed date. Pass `"today"` or an ISO date string (`YYYY-MM-DD`). Sets the native `max`, so a later value fails validation. */
   maxDate?: DateBound;
 
   /**
    * Reject selections matching any of these rules: `"weekends"`, a day name
-   * (e.g. `"Monday"`), or an ISO date (`YYYY-MM-DD`). Matching values are cleared on change.
+   * (e.g. `"Monday"`), or an ISO date (`YYYY-MM-DD`). A matching value fails validation
+   * with `disabledDaysMessage`.
    */
   disabledDays?: DisabledDay[];
+
+  /** The validation message for a date matching `disabledDays`. Defaults to 'This date is not available.' */
+  disabledDaysMessage?: string;
 
   /** For `type="time"`: on blur, snap values outside `{ start, end }` (HH:mm) to the nearest boundary */
   businessHours?: BusinessHours;
 
   /**
    * Pairs this field with others inside the same `<RangeGroup>`. The `"end"`
-   * field's `min` automatically follows the `"start"` field's value.
+   * field's `min` follows the `"start"` field's value, unless its own `minDate` is later.
    */
   rangeGroup?: 'start' | 'end';
 
+  /** @deprecated Pass `ref` instead. */
   forwardedRef?: React.Ref<HTMLInputElement>;
 
   /** Style override applied to the outer container. */
@@ -69,20 +75,11 @@ export interface DateInputProps extends Omit<React.InputHTMLAttributes<HTMLInput
   className?: string;
 }
 
-const mergeRefs =
-  (...refs: Array<React.Ref<HTMLInputElement> | undefined>) =>
-  (node: HTMLInputElement) => {
-    refs.forEach(r => {
-      if (!r) return;
-      if (typeof r === 'function') r(node);
-      else (r as { current: HTMLInputElement | null }).current = node;
-    });
-  };
-
 const DateInput = React.forwardRef(
   (
     {
       type,
+      id,
       name,
       label,
       helpText,
@@ -91,6 +88,7 @@ const DateInput = React.forwardRef(
       minDate,
       maxDate,
       disabledDays,
+      disabledDaysMessage = 'This date is not available.',
       businessHours,
       rangeGroup,
       styles,
@@ -99,50 +97,54 @@ const DateInput = React.forwardRef(
       onBlur,
       min,
       max,
+      value,
+      forwardedRef,
       ...rest
     }: DateInputProps,
     ref?: React.Ref<HTMLInputElement>,
   ) => {
+    const generatedId = useId();
+    const fieldId = id ?? generatedId;
     const inputRef = useRef<HTMLInputElement>(null);
     const group = useRangeGroup();
+    const setStartValue = rangeGroup === 'start' ? group?.setStartValue : undefined;
 
     const resolvedStyles = resolveStyles(outsideContainer, styles);
 
-    const resolvedMin =
-      rangeGroup === 'end' && group?.startValue ? group.startValue : (resolveDateBound(minDate) ?? min);
+    const ownMin = resolveDateBound(minDate) ?? min;
+    const startValue = rangeGroup === 'end' ? group?.startValue : undefined;
+    const resolvedMin = startValue && !(ownMin && String(ownMin) > startValue) ? startValue : ownMin;
     const resolvedMax = resolveDateBound(maxDate) ?? max;
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: seeds the range group with the initial value, once.
+    const checkDisabledDay = (el: HTMLInputElement) => {
+      el.setCustomValidity(isDateDisabled(el.value, disabledDays) ? disabledDaysMessage : '');
+    };
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: a new `value` updates the range group and the field's validity.
     useEffect(() => {
-      if (rangeGroup === 'start' && group) {
-        group.setStartValue(inputRef.current?.value || undefined);
-      }
-    }, []);
+      const el = inputRef.current;
+      if (!el) return;
+      setStartValue?.(el.value || undefined);
+      checkDisabledDay(el);
+    }, [setStartValue, value, disabledDays, disabledDaysMessage]);
+
+    useFormReset(inputRef, el => {
+      setStartValue?.(el.value || undefined);
+      checkDisabledDay(el as HTMLInputElement);
+    });
 
     useEffect(() => {
       const el = inputRef.current;
-      if (!el || rangeGroup !== 'end' || !resolvedMin || !el.value || el.value >= resolvedMin) return;
+      if (!el || !startValue || !el.value || el.value >= startValue) return;
 
       const nativeValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
       nativeValueSetter?.call(el, '');
       el.dispatchEvent(new Event('input', { bubbles: true }));
-    }, [rangeGroup, resolvedMin]);
+    }, [startValue]);
 
     const handleChange: React.ChangeEventHandler<HTMLInputElement> = e => {
-      let { value } = e.target;
-
-      if (resolvedMin && value && value < resolvedMin) value = '';
-      if (resolvedMax && value && value > resolvedMax) value = '';
-      if (isDateDisabled(value, disabledDays)) value = '';
-
-      if (value !== e.target.value) {
-        e.target.value = value;
-      }
-
-      if (rangeGroup === 'start' && group) {
-        group.setStartValue(value || undefined);
-      }
-
+      checkDisabledDay(e.target);
+      setStartValue?.(e.target.value || undefined);
       onChange?.(e);
     };
 
@@ -162,18 +164,19 @@ const DateInput = React.forwardRef(
       <div css={resolvedStyles.css} style={resolvedStyles.style} className={className}>
         <div css={[fcContainer, dateInputStyle, validationState && validationStyle(validationState)]}>
           <input
-            id={name}
+            id={fieldId}
             name={name}
             type={type}
-            ref={mergeRefs(ref, inputRef)}
+            ref={mergeRefs(ref, forwardedRef, inputRef)}
             placeholder=" "
             min={resolvedMin}
             max={resolvedMax}
+            value={value}
             onChange={handleChange}
             onBlur={handleBlur}
             {...rest}
           />
-          {label && <label htmlFor={name}>{label}</label>}
+          {label && <label htmlFor={fieldId}>{label}</label>}
         </div>
         {validationMessage && validationState && (
           <span css={validationMessageCss(validationState)}>{validationMessage}</span>

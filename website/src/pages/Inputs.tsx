@@ -387,7 +387,7 @@ const FormControl = () => (
       <p>
         Pass <code>mask</code> to reformat digits as they're typed against a pattern, where <code>0</code> marks a digit
         placeholder. <code>type="tel"</code> gets a US phone mask (<code>(000) 000-0000</code>) automatically when no{' '}
-        <code>mask</code> is given.
+        <code>mask</code> is given. Pass <code>mask=""</code> to accept phone numbers in any format.
       </p>
 
       <CodeView>{`<Input variant="normal" name="phone" type="tel" label="Phone Number" />

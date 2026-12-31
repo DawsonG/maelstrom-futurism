@@ -15,6 +15,12 @@ const FormBuilderPage = (): ReactNode => {
         up than about proper presentation it's a great prototyping tool.
       </p>
 
+      <p>
+        Pass <code>values</code> to fill the fields; new values passed later replace any edits. <code>onSubmit</code>{' '}
+        receives every field, with empty strings for the ones left blank. <code>submitLabel</code> changes the button's
+        text from "Save".
+      </p>
+
       <CodeView>
         {`import { FormBuilder } from "@maelstrom-futurism/form";
 

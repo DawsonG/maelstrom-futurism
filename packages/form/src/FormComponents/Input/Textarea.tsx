@@ -1,19 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import { css } from '@emotion/react';
-import { EASE_FUNCTION } from '@maelstrom-futurism/core';
+import { EASE_FUNCTION, resolveStyles, type StyleOverride } from '@maelstrom-futurism/core';
 
+import type { Variant } from './Input';
 import {
+  outsideContainer,
   validationStyle,
   validationMessage as validationMessageCss,
+  helpText as helpTextCss,
   fullWidthStyle,
   characterCount as characterCountCss,
   type ValidationState,
 } from './styles';
 import { applyCustomValidity, type ErrorMessages } from './validation';
+import { mergeRefs, useFormReset } from '../refs';
 
-interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   name: string;
   label?: string;
+
+  /** Normal or Material variant */
+  variant?: Variant;
+
+  /** Help text displayed below the field */
+  helpText?: string;
+
   validationState?: ValidationState;
   validationMessage?: string;
   onChange?: React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
@@ -35,6 +46,12 @@ interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
    * (e.g. `valueMissing`, `tooLong`, `tooShort`). Applied via `setCustomValidity()`.
    */
   errorMessages?: ErrorMessages;
+
+  /** Style override applied to the outer container. */
+  styles?: StyleOverride;
+
+  /** className applied to the outer container */
+  className?: string;
 }
 
 const containerCss = css`
@@ -69,82 +86,133 @@ const textAreaStyles = css`
     }
 `;
 
-const TextArea = ({
-  name,
-  label,
-  value,
-  defaultValue,
-  onChange,
-  maxLength,
-  validationState,
-  validationMessage,
-  autosize,
-  fullWidth,
-  showCharacterCount,
-  submitOnEnter,
-  errorMessages,
-  onKeyDown,
-  ...rest
-}: TextAreaProps) => {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [internalValue, setInternalValue] = useState(() => (value ?? defaultValue ?? '') as string);
+const materialTextAreaStyles = css`
+    border: none;
+    border-bottom: solid var(--mf-border-width-medium) var(--mf-secondary);
+    border-radius: 0;
+    padding: 0.5em 10px;
+    width: 100%;
+    font-size: 1em;
+    color: var(--mf-text);
+    background-color: transparent;
+    outline: none;
+    transition: border-color var(--mf-dur-fast) ${EASE_FUNCTION};
 
-  useEffect(() => {
-    if (showCharacterCount && value !== undefined) setInternalValue(value as string);
-  }, [showCharacterCount, value]);
-
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (el) applyCustomValidity(el, errorMessages);
-  }, [errorMessages]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new `value` changes the height to fit.
-  useEffect(() => {
-    if (!autosize || !textareaRef.current) return;
-
-    const el = textareaRef.current;
-    el.style.height = 'auto'; // reset measurement
-    el.style.height = `${el.scrollHeight}px`; // apply measurement
-  }, [autosize, value]);
-
-  const handleChange: React.ChangeEventHandler<HTMLTextAreaElement> = e => {
-    applyCustomValidity(e.target, errorMessages);
-    if (showCharacterCount) setInternalValue(e.target.value);
-    onChange?.(e);
-  };
-
-  const handleKeyDown: React.KeyboardEventHandler<HTMLTextAreaElement> = e => {
-    if (submitOnEnter && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-      e.currentTarget.form?.requestSubmit();
+    &:hover {
+        border-bottom-color: var(--mf-text);
     }
-    onKeyDown?.(e);
-  };
 
-  return (
-    <div
-      css={[containerCss, fullWidth && fullWidthStyle, validationState && validationStyle(validationState, 'normal')]}
-    >
-      {label && <label htmlFor={name}>{label}</label>}
-      <textarea
-        id={name}
-        name={name}
-        ref={textareaRef}
-        css={textAreaStyles}
-        value={value}
-        defaultValue={defaultValue}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        maxLength={maxLength}
-        {...rest}
-      />
-      {validationMessage && validationState && (
-        <span css={validationMessageCss(validationState)}>{validationMessage}</span>
-      )}
-      {showCharacterCount && typeof maxLength === 'number' && (
-        <span css={characterCountCss}>{`${internalValue.length}/${maxLength}`}</span>
-      )}
-    </div>
-  );
+    &:focus {
+        border-bottom-color: var(--mf-focus);
+    }
+`;
+
+const fitHeight = (el: HTMLTextAreaElement) => {
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight}px`;
 };
+
+const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
+  (
+    {
+      id,
+      name,
+      label,
+      variant = 'normal',
+      helpText,
+      value,
+      defaultValue,
+      onChange,
+      maxLength,
+      validationState,
+      validationMessage,
+      autosize,
+      fullWidth,
+      showCharacterCount,
+      submitOnEnter,
+      errorMessages,
+      styles,
+      className,
+      onKeyDown,
+      ...rest
+    },
+    ref,
+  ) => {
+    const generatedId = useId();
+    const fieldId = id ?? generatedId;
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const [internalValue, setInternalValue] = useState(() => String(value ?? defaultValue ?? ''));
+    const resolvedStyles = resolveStyles(outsideContainer, styles);
+
+    useEffect(() => {
+      if (showCharacterCount && value !== undefined) setInternalValue(String(value));
+    }, [showCharacterCount, value]);
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: a `value` or `defaultValue` set from code can change the field's validity.
+    useEffect(() => {
+      const el = textareaRef.current;
+      if (el) applyCustomValidity(el, errorMessages);
+    }, [errorMessages, value, defaultValue]);
+
+    // biome-ignore lint/correctness/useExhaustiveDependencies: a new `value` changes the height to fit.
+    useEffect(() => {
+      if (autosize && textareaRef.current) fitHeight(textareaRef.current);
+    }, [autosize, value]);
+
+    useFormReset(textareaRef, el => {
+      applyCustomValidity(el, errorMessages);
+      if (showCharacterCount) setInternalValue(el.value);
+      if (autosize) fitHeight(el as HTMLTextAreaElement);
+    });
+
+    const handleChange: React.ChangeEventHandler<HTMLTextAreaElement> = e => {
+      applyCustomValidity(e.target, errorMessages);
+      if (showCharacterCount) setInternalValue(e.target.value);
+      if (autosize && value === undefined) fitHeight(e.target);
+      onChange?.(e);
+    };
+
+    const handleKeyDown: React.KeyboardEventHandler<HTMLTextAreaElement> = e => {
+      if (submitOnEnter && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.currentTarget.form?.requestSubmit();
+      }
+      onKeyDown?.(e);
+    };
+
+    return (
+      <div
+        css={[
+          resolvedStyles.css,
+          containerCss,
+          fullWidth && fullWidthStyle,
+          validationState && validationStyle(validationState, variant),
+        ]}
+        style={resolvedStyles.style}
+        className={className}
+      >
+        {label && <label htmlFor={fieldId}>{label}</label>}
+        <textarea
+          id={fieldId}
+          name={name}
+          ref={mergeRefs(ref, textareaRef)}
+          css={variant === 'material' ? materialTextAreaStyles : textAreaStyles}
+          value={value}
+          defaultValue={defaultValue}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          maxLength={maxLength}
+          {...rest}
+        />
+        {validationMessage && validationState && (
+          <span css={validationMessageCss(validationState)}>{validationMessage}</span>
+        )}
+        {helpText && !validationMessage && <span css={helpTextCss}>{helpText}</span>}
+        {showCharacterCount && typeof maxLength === 'number' && (
+          <span css={characterCountCss}>{`${internalValue.length}/${maxLength}`}</span>
+        )}
+      </div>
+    );
+  },
+);
 
 export default TextArea;

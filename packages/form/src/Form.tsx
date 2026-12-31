@@ -27,8 +27,11 @@ export interface FormProps extends Omit<FormHTMLAttributes<HTMLFormElement>, 'on
    *  While it's pending, any submit-type `Button` among the form's children
    *  is put into its `loading` state. Resolve with `{ fieldErrors }` (keyed
    *  by field `name`) to display validation errors on the matching `Input`,
-   *  `TextArea`, `Select` or `Combobox` children — anything else resolved/thrown clears prior
-   *  errors. Takes precedence over `onSubmit` when both are given. */
+   *  `TextArea`, `Select` or `Combobox` children. Anything else it resolves
+   *  with clears prior errors. If it throws, prior errors are cleared and the
+   *  error is reported as uncaught (with `reportError`) instead of becoming an
+   *  unhandled rejection. Further submits are ignored while it's pending.
+   *  Takes precedence over `onSubmit` when both are given. */
   // biome-ignore lint/suspicious/noConfusingVoidType: `undefined` would reject a separately declared `async` handler that returns nothing.
   onSubmitAjax?: (e: React.FormEvent<HTMLFormElement>) => Promise<{ fieldErrors?: AjaxFieldErrors } | void>;
 }
@@ -38,6 +41,7 @@ const Form = ({ children, onSubmit, confirmLeaveOnDirty, onSubmitAjax, ...rest }
   const [isDirty, setIsDirty] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<AjaxFieldErrors>({});
+  const pendingSubmit = useRef(false);
 
   useEffect(() => {
     if (!confirmLeaveOnDirty || !formRef.current) return undefined;
@@ -73,6 +77,8 @@ const Form = ({ children, onSubmit, confirmLeaveOnDirty, onSubmitAjax, ...rest }
       return;
     }
 
+    if (pendingSubmit.current) return;
+    pendingSubmit.current = true;
     setIsSubmitting(true);
     try {
       const result = await onSubmitAjax(e);
@@ -81,7 +87,12 @@ const Form = ({ children, onSubmit, confirmLeaveOnDirty, onSubmitAjax, ...rest }
       if (Object.keys(nextFieldErrors).length === 0) {
         setIsDirty(false);
       }
+    } catch (error) {
+      setFieldErrors({});
+      if (typeof reportError === 'function') reportError(error);
+      else console.error(error);
     } finally {
+      pendingSubmit.current = false;
       setIsSubmitting(false);
     }
   };

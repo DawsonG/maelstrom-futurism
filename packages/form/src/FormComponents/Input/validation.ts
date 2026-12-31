@@ -64,8 +64,26 @@ export const applyAllowedDomains = (
 
 export const DEFAULT_TEL_MASK = '(000) 000-0000';
 
+/** The digits typed into `rawValue`, leaving out the mask's own characters (such as the 1 in `+1`). */
+const typedDigits = (rawValue: string, mask: string): string => {
+  let digits = '';
+  let maskIndex = 0;
+
+  for (const char of rawValue) {
+    if (maskIndex < mask.length && mask[maskIndex] !== '0' && char === mask[maskIndex]) {
+      maskIndex += 1;
+    } else if (/\d/.test(char)) {
+      digits += char;
+      while (maskIndex < mask.length && mask[maskIndex] !== '0') maskIndex += 1;
+      maskIndex += 1;
+    }
+  }
+
+  return digits;
+};
+
 export const applyMask = (rawValue: string, mask: string): string => {
-  const digits = rawValue.replace(/\D/g, '');
+  const digits = typedDigits(rawValue, mask);
   let result = '';
   let digitIndex = 0;
 

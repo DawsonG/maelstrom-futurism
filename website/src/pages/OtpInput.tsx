@@ -19,9 +19,9 @@ const OtpInputPage = () => {
 
       <p>
         Renders <code>length</code> single-character cells for entering a one-time passcode. Typing a digit auto-focuses
-        the next cell; Backspace on an empty cell clears and refocuses the previous one; pasting a full code splits it
-        across every cell starting from the focused one. A hidden input submits the concatenated value under{' '}
-        <code>name</code>.
+        the next cell, and typing into a filled cell replaces its digit. Backspace on an empty cell clears and refocuses
+        the previous one. Pasting or autofilling a full code splits it across every cell starting from the focused one.
+        A hidden input submits the concatenated value under <code>name</code>.
       </p>
 
       <p>

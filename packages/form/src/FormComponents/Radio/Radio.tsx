@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 import { materialStyledRadio } from './styles';
 
@@ -34,13 +34,14 @@ export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
   onChange?: (e: React.FormEvent<HTMLInputElement>) => void;
 }
 
-const Radio = React.forwardRef(({ name, value, label, ...rest }: RadioProps, ref?: React.Ref<HTMLInputElement>) => {
-  const id = `${name}-${value}`;
+const Radio = React.forwardRef(({ id, name, value, label, ...rest }: RadioProps, ref?: React.Ref<HTMLInputElement>) => {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
 
   return (
     <div css={materialStyledRadio}>
-      <input id={id} type="radio" name={name} value={value} ref={ref} {...rest} />
-      {label && <label htmlFor={id}>{label}</label>}
+      <input id={inputId} type="radio" name={name} value={value} ref={ref} {...rest} />
+      {label && <label htmlFor={inputId}>{label}</label>}
     </div>
   );
 });

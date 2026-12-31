@@ -1,7 +1,9 @@
 import {
   type FocusEventHandler,
   forwardRef,
+  type InputHTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent,
   useEffect,
   useId,
   useImperativeHandle,
@@ -14,7 +16,12 @@ import { Field, type FieldProps } from '../Field';
 import type { SelectOption } from '../Select';
 import { emptyStyle, listbox, optionStyle } from './styles';
 
-export interface ComboboxProps extends FieldProps {
+export interface ComboboxProps
+  extends Omit<
+      InputHTMLAttributes<HTMLInputElement>,
+      'value' | 'defaultValue' | 'onChange' | 'type' | 'role' | 'children' | keyof FieldProps
+    >,
+    FieldProps {
   /** A unique (in form) field name (Required). The chosen option's `value` is submitted. */
   name: string;
 
@@ -79,6 +86,12 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       validationMessage,
       styles,
       className,
+      form,
+      onKeyDown,
+      onClick,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
+      ...rest
     },
     ref,
   ) => {
@@ -156,6 +169,9 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
     };
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      onKeyDown?.(event);
+      if (event.defaultPrevented) return;
+
       switch (event.key) {
         case 'ArrowDown':
         case 'ArrowUp':
@@ -218,9 +234,13 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
       >
         {controlProps => (
           <>
-            <input ref={hiddenRef} type="hidden" name={name} value={selectedValue} disabled={disabled} />
+            <input ref={hiddenRef} type="hidden" name={name} value={selectedValue} disabled={disabled} form={form} />
             <input
-              {...controlProps}
+              {...rest}
+              aria-describedby={
+                [controlProps['aria-describedby'], ariaDescribedBy].filter(Boolean).join(' ') || undefined
+              }
+              aria-invalid={controlProps['aria-invalid'] ?? ariaInvalid}
               ref={inputRef}
               id={fieldId}
               type="text"
@@ -238,8 +258,9 @@ const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(
               autoFocus={autoFocus}
               value={query ?? selectedOption?.label ?? ''}
               onChange={event => handleTyping(event.target.value)}
-              onClick={() => {
-                if (!isOpen) open();
+              onClick={(event: MouseEvent<HTMLInputElement>) => {
+                onClick?.(event);
+                if (!event.defaultPrevented && !isOpen) open();
               }}
               onKeyDown={handleKeyDown}
               onBlur={handleBlur}

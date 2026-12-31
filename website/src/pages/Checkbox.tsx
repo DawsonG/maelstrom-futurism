@@ -83,7 +83,8 @@ const CheckboxPage = (): ReactNode => {
       <h2>Required Field</h2>
 
       <p>
-        Mark a group as required with the <code>required</code> prop. An asterisk is appended to the group label.
+        Mark a group as required with the <code>required</code> prop. An asterisk is appended to the group label, and
+        the form won't submit until at least one option is checked. Set the message with <code>requiredMessage</code>.
       </p>
 
       <CodeView>{`<CheckboxGroup

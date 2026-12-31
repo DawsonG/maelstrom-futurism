@@ -22,8 +22,8 @@ const DateTime = (): ReactNode => (
     <h2>No-past Dates</h2>
     <p>
       Pass <code>minDate="today"</code> to prevent selecting a date before today, or pass an ISO date string (
-      <code>YYYY-MM-DD</code>) for a custom lower bound. This sets the native <code>min</code> attribute and clears any
-      value that violates it.
+      <code>YYYY-MM-DD</code>) for a custom lower bound. This sets the native <code>min</code> attribute, so an earlier
+      date fails validation and the form won't submit.
     </p>
 
     <CodeView>{`<DateInput type="date" name="no-past" label="No past dates" minDate="today" />`}</CodeView>
@@ -33,7 +33,7 @@ const DateTime = (): ReactNode => (
     <h2>No-future Dates</h2>
     <p>
       Pass <code>maxDate="today"</code> to prevent selecting a date after today, or pass an ISO date string for a custom
-      upper bound. This sets the native <code>max</code> attribute and clears any value that violates it.
+      upper bound. This sets the native <code>max</code> attribute, so a later date fails validation.
     </p>
 
     <CodeView>{`<DateInput type="date" name="no-future" label="No future dates" maxDate="today" />`}</CodeView>
@@ -43,7 +43,8 @@ const DateTime = (): ReactNode => (
     <h2>Disable Specific Days</h2>
     <p>
       Pass <code>disabledDays</code> with any mix of <code>"weekends"</code>, day names (e.g. <code>"Monday"</code>), or
-      ISO dates. A selection matching any rule is rejected and the field is cleared.
+      ISO dates. A selection matching any rule fails validation with <code>disabledDaysMessage</code> (default{' '}
+      <code>"This date is not available."</code>).
     </p>
 
     <CodeView>{`<DateInput type="date" name="no-weekends" label="Weekdays only"
@@ -75,7 +76,8 @@ const DateTime = (): ReactNode => (
     <p>
       Wrap a pair of <code>DateInput</code>s in <code>RangeGroup</code> and set <code>rangeGroup="start"</code>/
       <code>rangeGroup="end"</code>. The end field's <code>min</code> automatically follows the start field's value, and
-      an already-chosen end date is cleared if it falls before a newly-selected start date.
+      an already-chosen end date is cleared if it falls before a newly-selected start date. An end field's own{' '}
+      <code>minDate</code> still applies when it's later than the start.
     </p>
 
     <CodeView>{`import { DateInput, RangeGroup } from "@maelstrom-futurism/form";

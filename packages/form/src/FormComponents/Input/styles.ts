@@ -55,6 +55,12 @@ export const suffixIconStyle = css`
     }
 `;
 
+export const clearableWithSuffixStyle = css`
+    input {
+        padding-right: 4rem;
+    }
+`;
+
 export const leadingIconSlot = css`
     position: absolute;
     top: 50%;

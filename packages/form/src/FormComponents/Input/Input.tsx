@@ -1,4 +1,4 @@
-import React, { type HTMLInputTypeAttribute, useEffect, useRef, useState } from 'react';
+import React, { type HTMLInputTypeAttribute, useEffect, useId, useRef, useState } from 'react';
 import { resolveStyles, type StyleOverride } from '@maelstrom-futurism/core';
 import { Icon } from '@maelstrom-futurism/icons';
 
@@ -7,6 +7,7 @@ import {
   fcContainer,
   fullWidthStyle,
   clearableInputStyle,
+  clearableWithSuffixStyle,
   clearButton,
   leadingIconStyle,
   suffixIconStyle,
@@ -29,16 +30,7 @@ import {
   DEFAULT_TEL_MASK,
   type ErrorMessages,
 } from './validation';
-
-const mergeRefs =
-  (...refs: Array<React.Ref<HTMLInputElement> | undefined>) =>
-  (node: HTMLInputElement) => {
-    refs.forEach(r => {
-      if (!r) return;
-      if (typeof r === 'function') r(node);
-      else (r as { current: HTMLInputElement | null }).current = node;
-    });
-  };
+import { mergeRefs, useFormReset } from '../refs';
 
 const hasProtocol = (v: string) => /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(v);
 const isTypingProtocol = (v: string) => 'https://'.startsWith(v.toLowerCase()) || 'http://'.startsWith(v.toLowerCase());
@@ -69,13 +61,13 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   /** Literal input value for use outside traditional form */
   value?: string;
 
-  /** Is this input required? Used by FormValidator */
+  /** Require a value before the form can be submitted */
   required?: boolean;
 
   /** Value used for preloaded state */
   defaultValue?: string;
 
-  /** Use textarea? */
+  /** Render a `TextArea` instead. The `ref` then receives the `<textarea>`. */
   multiline?: boolean;
 
   /** Stretch the input to fill the width of its container */
@@ -124,13 +116,14 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   /**
    * Format the raw digits typed into the field against a mask pattern, where `0`
    * marks a digit placeholder (e.g. `"(000) 000-0000"`). Defaults to a US phone
-   * mask for `type="tel"`.
+   * mask for `type="tel"`: pass `mask=""` to accept any phone number format.
    */
   mask?: string;
 
   /** Called whenever the value changes. For use of Inputs outside traditional forms. */
   onChange?: React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
 
+  /** @deprecated Pass `ref` instead. */
   forwardedRef?: React.Ref<HTMLInputElement>;
 
   /** Style override applied to the outer container. */
@@ -148,6 +141,7 @@ const Input = React.forwardRef(
     {
       variant = 'normal',
       type,
+      id,
       name,
       label,
       helpText,
@@ -172,10 +166,13 @@ const Input = React.forwardRef(
       onFocus,
       maxLength,
       readOnly,
+      forwardedRef,
       ...rest
     }: InputProps,
     ref?: React.Ref<HTMLInputElement>,
   ) => {
+    const generatedId = useId();
+    const fieldId = id ?? generatedId;
     const inputRef = useRef<HTMLInputElement>(null);
     const needsValueTracking = clearable || showCharacterCount;
     const [internalValue, setInternalValue] = useState(() => value ?? defaultValue ?? '');
@@ -190,17 +187,28 @@ const Input = React.forwardRef(
       if (!hasCustomError) applyAllowedDomains(el, type, allowedDomains, allowedDomainsMessage);
     };
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: these are the props `runValidation` reads.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the props `runValidation` reads, and a `value` or `defaultValue` set from code.
     useEffect(() => {
       const input = inputRef.current;
       if (input) runValidation(input);
-    }, [errorMessages, allowedDomains, allowedDomainsMessage, type]);
+    }, [errorMessages, allowedDomains, allowedDomainsMessage, type, value, defaultValue]);
+
+    useFormReset(inputRef, el => {
+      runValidation(el as HTMLInputElement);
+      if (needsValueTracking) setInternalValue(el.value);
+    });
 
     if (multiline) {
       return (
         <TextArea
+          ref={mergeRefs<unknown>(ref, forwardedRef)}
+          id={fieldId}
           name={name}
-          label={label || ''}
+          label={label}
+          variant={variant}
+          helpText={helpText}
+          styles={styles}
+          className={className}
           fullWidth={fullWidth}
           showCharacterCount={showCharacterCount}
           validationState={validationState}
@@ -277,6 +285,7 @@ const Input = React.forwardRef(
             clearable && clearableInputStyle,
             !!leadingIcon && leadingIconStyle,
             !!resolvedSuffixIcon && suffixIconStyle,
+            clearable && !!resolvedSuffixIcon && clearableWithSuffixStyle,
             validationState && validationStyle(validationState, variant),
           ]}
         >
@@ -286,10 +295,10 @@ const Input = React.forwardRef(
             </span>
           )}
           <input
-            id={name}
+            id={fieldId}
             name={name}
             type={effectiveType}
-            ref={mergeRefs(ref, inputRef)}
+            ref={mergeRefs(ref, forwardedRef, inputRef)}
             placeholder=" "
             value={value}
             defaultValue={defaultValue}
@@ -299,7 +308,7 @@ const Input = React.forwardRef(
             readOnly={readOnly}
             {...rest}
           />
-          {label && <label htmlFor={name}>{label}</label>}
+          {label && <label htmlFor={fieldId}>{label}</label>}
           {isMaterial && <span className="underline" />}
           {(resolvedSuffixIcon || (clearable && !!internalValue)) && (
             <span css={suffixIconSlot}>

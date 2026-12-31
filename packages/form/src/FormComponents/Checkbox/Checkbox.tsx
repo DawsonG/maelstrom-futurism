@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 import { materialStyledCheckbox, switchStyledCheckbox } from './styles';
 
@@ -44,10 +44,11 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
 
 const Checkbox = React.forwardRef(
   (
-    { name, label, value, variant = 'default', checked, defaultChecked, onChange, ...rest }: CheckboxProps,
+    { id, name, label, value, variant = 'default', checked, defaultChecked, onChange, ...rest }: CheckboxProps,
     ref?: React.Ref<HTMLInputElement>,
   ) => {
-    const id = value ? `${name}-${value}` : name;
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
     const isSwitch = variant === 'switch';
     const isControlled = checked !== undefined;
 
@@ -62,7 +63,7 @@ const Checkbox = React.forwardRef(
     return (
       <div css={isSwitch ? switchStyledCheckbox : materialStyledCheckbox}>
         <input
-          id={id}
+          id={inputId}
           type="checkbox"
           name={name}
           value={value}
@@ -74,7 +75,7 @@ const Checkbox = React.forwardRef(
           aria-checked={isSwitch ? ariaChecked : undefined}
           {...rest}
         />
-        {label && <label htmlFor={id}>{label}</label>}
+        {label && <label htmlFor={inputId}>{label}</label>}
       </div>
     );
   },

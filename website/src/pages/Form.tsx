@@ -96,7 +96,8 @@ const FormPage = () => {
         While it's pending, any submit-type <code>Button</code> among the form's children is automatically put into its{' '}
         <code>loading</code> state. Resolve with <code>{'{ fieldErrors }'}</code> (keyed by field <code>name</code>) to
         surface validation errors on the matching <code>Input</code>/<code>TextArea</code> — this demo's fake server
-        always rejects <code>taken</code> as a username, after a 1.5s simulated delay.
+        always rejects <code>taken</code> as a username, after a 1.5s simulated delay. Submitting again while it's
+        pending does nothing. If it throws, the field errors are cleared and the error is reported as uncaught.
       </p>
 
       <CodeView>{`<Form

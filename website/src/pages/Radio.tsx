@@ -76,7 +76,8 @@ const RadioPage = (): ReactNode => {
       <h2>Required Field</h2>
 
       <p>
-        Mark a group as required with the <code>required</code> prop. An asterisk is appended to the group label.
+        Mark a group as required with the <code>required</code> prop. An asterisk is appended to the group label, and
+        the form won't submit until an option is chosen.
       </p>
 
       <CodeView>{`<RadioGroup

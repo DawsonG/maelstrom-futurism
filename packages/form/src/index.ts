@@ -1,6 +1,7 @@
 export { default as FormBuilder } from './FormBuilder';
 export { default as Form } from './Form';
 export { Input, TextArea } from './FormComponents/Input';
+export type { InputProps, TextAreaProps } from './FormComponents/Input';
 export { DateInput, RangeGroup } from './FormComponents/DateInput';
 export type { DateInputProps, DateBound, DisabledDay, BusinessHours } from './FormComponents/DateInput';
 export { DropZone } from './FormComponents/DropZone';

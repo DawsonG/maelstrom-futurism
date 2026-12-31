@@ -51,7 +51,7 @@ export interface RadioGroupProps {
   onChange?: (value: string) => void;
 
   /**
-   * Is this field required? Used by FormValidator
+   * Require a choice before the form can be submitted
    */
   required?: boolean;
 }
@@ -79,6 +79,7 @@ const RadioGroup = ({ name, label, helpText, options, value, defaultValue, onCha
             value={option.value}
             label={option.label}
             disabled={option.disabled}
+            required={required}
             checked={value !== undefined ? value === option.value : undefined}
             defaultChecked={
               value === undefined && defaultValue !== undefined ? defaultValue === option.value : undefined

@@ -22,6 +22,13 @@
 - **Don't rely on toast buttons during a modal.** Toasts show above an open modal, but can't be clicked until it closes.
 - **Find `ZoomableImage` thumbnails as buttons in tests.** The thumbnail now has `role="button"`, so
   `getByRole('img')` no longer finds it. Use `getByRole('button', { name: alt })`.
+- **Pass `id` to form fields you find by id.** `Input`, `TextArea`, `DateInput`, `DropZone`, `Checkbox` and `Radio`
+  generate their ids instead of using `name` (or `name-value`), so two forms can share field names. An `id` you pass is
+  used, and its label still works.
+- **Check `DateInput` values that are out of range.** `minDate`, `maxDate` and `disabledDays` no longer clear the field,
+  so `onChange` receives the value. It fails validation instead, which stops the form submitting.
+- **Expect `DropZone` to reject picked files that don't match `accept`.** Files chosen with the picker's "All files"
+  option now get the same check as dropped files, and go to `onError`.
 
 ### Added
 
@@ -35,6 +42,10 @@
 - `Modal`: `footer` and `aria-label` props. The component returned by `useModal` accepts every `Modal` prop.
 - `Button` and `LinkButton` forward their `ref`.
 - `ZoomableImage` opens from the keyboard with Enter or Space, and takes an `onKeyDown` prop.
+- Form props: `DropZone` `required`, `CheckboxGroup` `requiredMessage`, `DateInput` `disabledDaysMessage` and
+  `FormBuilder` `submitLabel`. `TextArea` takes `helpText`, `variant`, `styles`, `className` and a `ref`. `Combobox`
+  passes other input attributes, such as `data-*` and `aria-describedby`, to its text field.
+- The `InputProps` and `TextAreaProps` types are exported.
 
 ### Fixed
 
@@ -48,7 +59,25 @@
   it. Escape closes either kind without closing an enclosing `Modal`.
 - `DropdownButton` has themed items, menu roles and arrow-key navigation. Escape in its menu no longer closes an
   enclosing `Modal`.
-- `FormBuilder` shows its initial `values`.
+- `FormBuilder` shows its initial `values`, and shows `values` that change later. Save works on a form nobody has
+  edited.
+- `Form`: an `onSubmitAjax` that throws clears the field errors instead of causing an unhandled rejection, and a second
+  submit while one is pending is ignored.
+- `CheckboxGroup` calls `onChange` when it's uncontrolled.
+- `required` on `CheckboxGroup` and `RadioGroup` stops the form submitting with nothing chosen, instead of only showing
+  an asterisk.
+- `Input` masks no longer read digits in the mask itself as typed: with `+1 (000) 000-0000`, typing 555 gives
+  `+1 (555`.
+- `<Input multiline>` keeps `helpText`, `className`, `styles`, `variant` and its `ref`.
+- `forwardedRef` on `Input` and `DateInput` is set instead of being written to the DOM. It's deprecated: pass `ref`.
+- `Input` and `TextArea` re-check their validity when the value is set from code or the form is reset.
+- `TextArea` `autosize` works when uncontrolled.
+- `Input` with `clearable` and a suffix (including the password toggle) has room for both.
+- `DateInput` with `minDate` no longer clears a year as it's typed in Chrome. In a `RangeGroup`, the end field follows a
+  controlled start value and keeps its own `minDate` when that's later.
+- `DropZone` keeps chosen files in its file input, so a native form post sends them. Without `multiple`, it previews
+  only the file it keeps, and its drag highlight no longer flickers.
+- `OtpInput` cells can be typed over, and a code autofilled from a text message fills every cell.
 - `ThemeProvider` follows OS theme changes while the page is open, and body text uses the theme's `fonts.sans`.
 - `Button`'s ripple starts under the pointer on scrolled pages.
 - `CountUp` animates when its `value` changes later.

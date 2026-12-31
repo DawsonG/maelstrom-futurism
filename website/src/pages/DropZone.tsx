@@ -23,7 +23,8 @@ const DropZonePage = (): ReactNode => {
       <h2>Single File</h2>
       <p>
         By default <code>DropZone</code> accepts a single file — selecting or dropping a new one replaces the previous
-        selection.
+        selection. The chosen files stay in the underlying file input, so a native form post sends them and{' '}
+        <code>required</code> works.
       </p>
 
       <CodeView>{`import { useState } from "react";

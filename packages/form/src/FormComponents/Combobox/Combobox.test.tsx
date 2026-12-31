@@ -212,3 +212,39 @@ describe('Combobox', () => {
     expect(screen.getByText('No matches')).toBeTruthy();
   });
 });
+
+test('Combobox passes other attributes to its text field and keeps its message link', () => {
+  render(
+    <>
+      <span id="hint">Pick one</span>
+      <Combobox
+        name="fruit"
+        label="Fruit"
+        options={[]}
+        helpText="Help"
+        data-testid="fruit-field"
+        aria-describedby="hint"
+        form="other-form"
+      />
+    </>,
+  );
+  const field = screen.getByTestId('fruit-field');
+
+  expect(field.getAttribute('role')).toBe('combobox');
+  expect(field.getAttribute('aria-describedby')?.split(' ')).toContain('hint');
+  expect(field.getAttribute('aria-describedby')?.split(' ')).toHaveLength(2);
+  expect(document.querySelector('input[type="hidden"]')?.getAttribute('form')).toBe('other-form');
+});
+
+test("Combobox runs the consumer's onKeyDown first, and skips its own when prevented", () => {
+  render(
+    <Combobox
+      name="fruit"
+      label="Fruit"
+      options={[{ value: 'apple', label: 'Apple' }]}
+      onKeyDown={event => event.preventDefault()}
+    />,
+  );
+  fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+  expect(screen.queryByRole('listbox')).toBeNull();
+});

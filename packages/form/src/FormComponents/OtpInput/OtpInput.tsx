@@ -57,17 +57,36 @@ const OtpInput = ({
     }
   };
 
-  const handleChange = (index: number, raw: string) => {
-    const char = raw.slice(-1);
-    if (char && !isDigit(char)) return;
-
+  /** Writes `chars` into the cells from `index` on, then focuses the cell after the last one written. */
+  const fill = (index: number, chars: string) => {
     const next = [...digits];
-    next[index] = char;
-    setDigits(next);
-
-    if (char && index < length - 1) {
-      inputRefs.current[index + 1]?.focus();
+    let cursor = index;
+    for (const char of chars) {
+      if (cursor >= length) break;
+      next[cursor] = char;
+      cursor += 1;
     }
+    setDigits(next);
+    inputRefs.current[Math.min(cursor, length - 1)]?.focus();
+  };
+
+  const handleChange = (index: number, raw: string) => {
+    if (!raw) {
+      const next = [...digits];
+      next[index] = '';
+      setDigits(next);
+      return;
+    }
+
+    // Typing into a filled cell adds to its digit; a code autofilled from a text message replaces it.
+    const current = digits[index];
+    let typed = raw;
+    if (current && raw.length > 1 && raw.length < length) {
+      if (raw.startsWith(current)) typed = raw.slice(current.length);
+      else if (raw.endsWith(current)) typed = raw.slice(0, -current.length);
+    }
+    typed = [...typed].filter(isDigit).join('');
+    if (typed) fill(index, typed);
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -91,17 +110,7 @@ const OtpInput = ({
     if (!pasted) return;
     e.preventDefault();
 
-    const next = [...digits];
-    let cursor = index;
-    for (const char of pasted) {
-      if (cursor >= length) break;
-      next[cursor] = char;
-      cursor += 1;
-    }
-    setDigits(next);
-
-    const focusIndex = Math.min(cursor, length - 1);
-    inputRefs.current[focusIndex]?.focus();
+    fill(index, pasted);
   };
 
   return (
@@ -118,12 +127,12 @@ const OtpInput = ({
           type="text"
           inputMode="numeric"
           autoComplete={index === 0 ? 'one-time-code' : 'off'}
-          maxLength={1}
           value={digit}
           disabled={disabled}
           // biome-ignore lint/a11y/noAutofocus: only when the consumer asks for it with the `autoFocus` prop.
           autoFocus={autoFocus && index === 0}
           aria-label={`Digit ${index + 1} of ${length}`}
+          onFocus={e => e.target.select()}
           onChange={e => handleChange(index, e.target.value)}
           onKeyDown={e => handleKeyDown(index, e)}
           onPaste={e => handlePaste(index, e)}

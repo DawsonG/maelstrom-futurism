@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { capitalize, isFunction } from '@maelstrom-futurism/core';
 import { Button } from '@maelstrom-futurism/button';
 
@@ -11,15 +11,37 @@ type ModelItem = {
   contentType: string;
 };
 
+type Values = Record<string, string>;
+
 interface FormBuilderProps {
   model: ModelItem[];
-  values?: Record<string, string>;
+
+  /** The field values. When they change, they replace any edits. */
+  values?: Values;
   emitChange?: (name: string, value: string) => void;
-  onSubmit?: (values: Record<string, string>) => void;
+
+  /** Called with every field's value, including the ones left empty */
+  onSubmit?: (values: Values) => void;
+
+  /** The submit button's label. Defaults to 'Save'. */
+  submitLabel?: ReactNode;
 }
 
-const FormBuilder = ({ model, values, onSubmit, emitChange }: FormBuilderProps) => {
-  const [internalValues, setInternalValues] = useState<Record<string, string> | undefined>(values);
+const sameValues = (a: Values | undefined, b: Values | undefined) => {
+  const aKeys = Object.keys(a ?? {});
+  return aKeys.length === Object.keys(b ?? {}).length && aKeys.every(key => a?.[key] === b?.[key]);
+};
+
+const FormBuilder = ({ model, values, onSubmit, emitChange, submitLabel = 'Save' }: FormBuilderProps) => {
+  const [internalValues, setInternalValues] = useState<Values>(values ?? {});
+  const [lastValues, setLastValues] = useState(values);
+
+  // Compared by content, so a `values` object recreated on each render keeps the user's edits.
+  if (!sameValues(values, lastValues)) {
+    setLastValues(values);
+    setInternalValues(values ?? {});
+  }
+
   const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const {
       currentTarget: { name, value },
@@ -31,8 +53,8 @@ const FormBuilder = ({ model, values, onSubmit, emitChange }: FormBuilderProps) 
   const submitForm = (e: FormEvent) => {
     e.preventDefault();
 
-    if (internalValues && onSubmit && isFunction(onSubmit)) {
-      onSubmit(internalValues);
+    if (onSubmit && isFunction(onSubmit)) {
+      onSubmit({ ...Object.fromEntries(model.map(m => [m.name, ''])), ...internalValues });
     }
   };
 
@@ -42,7 +64,7 @@ const FormBuilder = ({ model, values, onSubmit, emitChange }: FormBuilderProps) 
       label: m.label || capitalize(m.name),
       onChange,
       type: m.contentType,
-      value: internalValues?.[m.name] ?? '',
+      value: internalValues[m.name] ?? '',
     };
 
     return <Input key={constantFields.name} {...constantFields} />;
@@ -53,7 +75,7 @@ const FormBuilder = ({ model, values, onSubmit, emitChange }: FormBuilderProps) 
       {model.map(m => mapFields(m))}
 
       <Button type="submit" styles={{ marginTop: 'var(--mf-space-3)' }}>
-        Save
+        {submitLabel}
       </Button>
     </form>
   );
