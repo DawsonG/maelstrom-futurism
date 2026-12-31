@@ -2,7 +2,8 @@ import { type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from
 
 export type CountUpProps = {
   /** The number to count up (or down) to. Changing it later animates from
-   *  the number currently shown. */
+   *  the number currently shown. With reduced motion, it's shown without
+   *  counting. */
   value: number;
 
   /** Animation duration in ms. Defaults to 1500. */
@@ -20,6 +21,11 @@ const defaultFormatter = (n: number) => Math.round(n).toLocaleString();
 
 const easeOutQuad = (t: number) => 1 - (1 - t) * (1 - t);
 
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export const CountUp = ({
   value,
   duration = 1500,
@@ -34,6 +40,10 @@ export const CountUp = ({
 
   useEffect(() => {
     if (!spanRef.current) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      setHasEntered(true);
+      return undefined;
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -49,6 +59,11 @@ export const CountUp = ({
   }, []);
 
   useEffect(() => {
+    if (prefersReducedMotion()) {
+      displayRef.current = value;
+      setDisplay(value);
+      return undefined;
+    }
     if (!hasEntered) return undefined;
 
     const from = displayRef.current;

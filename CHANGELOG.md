@@ -87,7 +87,8 @@
 - `Column` with `topBorder` no longer breaks its smallest breakpoint's width.
 - `ThemeProvider` follows OS theme changes while the page is open, and body text uses the theme's `fonts.sans`.
 - `Button`'s ripple starts under the pointer on scrolled pages.
-- `CountUp` animates when its `value` changes later.
+- `CountUp` animates when its `value` changes later, shows the number without counting when reduced motion is
+  preferred, and no longer crashes in browsers without `IntersectionObserver`.
 - `DropZone` applies `accept` to dropped files, and a click opens one file picker instead of two.
 - `Table`'s pager, density and row-action buttons no longer submit an enclosing form.
 - `Box` no longer writes its style props to the DOM as attributes.

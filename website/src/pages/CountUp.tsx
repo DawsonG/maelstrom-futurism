@@ -25,7 +25,7 @@ const CountUpPage = () => {
         Animates a number from a starting value up to its target the first time it scrolls into view, using{' '}
         <code>requestAnimationFrame</code> and an eased tween — no re-trigger on scrolling away and back. Scroll each
         demo below out of view and back to see it fire, or use the Replay button to re-trigger it without leaving the
-        page.
+        page. When the user prefers reduced motion, the target number is shown without counting.
       </p>
 
       <p>

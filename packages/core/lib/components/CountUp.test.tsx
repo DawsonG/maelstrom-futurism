@@ -39,3 +39,20 @@ test('CountUp waits for visibility, then follows later value changes from the sh
   act(() => vi.advanceTimersByTime(200));
   expect(container.textContent).toBe('50');
 });
+
+test('CountUp counts on mount where IntersectionObserver is missing', () => {
+  vi.stubGlobal('IntersectionObserver', undefined);
+  const { container } = render(<CountUp value={10} duration={100} />);
+
+  act(() => vi.advanceTimersByTime(200));
+  expect(container.textContent).toBe('10');
+});
+
+test('CountUp shows the value without counting when reduced motion is preferred', () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
+  const { container, rerender } = render(<CountUp value={10} duration={100} />);
+  expect(container.textContent).toBe('10');
+
+  rerender(<CountUp value={50} duration={100} />);
+  expect(container.textContent).toBe('50');
+});
