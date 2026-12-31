@@ -25,13 +25,11 @@ const Container = ({ fluid, children, margin, padding, maxWidth, ...rest }: Cont
     <div
       css={css`
             margin: ${margin ? margin : '0 auto'};
-            width: ${fWidth};
+            ${fWidth && `width: ${fWidth};`}
             // Necessary for some of the background calculations done in child components
             background-color: var(--mf-background);
 
             padding: ${padding ? padding : '0 1rem'};
-            padding-left: 1rem;
-            padding-right: 1rem;
 
             @media only screen and (max-width: ${theme.bp('sm')}) {
                 width: 100%;
