@@ -27,6 +27,7 @@
   used, and its label still works.
 - **Check `DateInput` values that are out of range.** `minDate`, `maxDate` and `disabledDays` no longer clear the field,
   so `onChange` receives the value. It fails validation instead, which stops the form submitting.
+- **`isString` is false for `new String(...)` objects.** It now narrows to `string`, rather than `string | String`.
 - **Expect `DropZone` to reject picked files that don't match `accept`.** Files chosen with the picker's "All files"
   option now get the same check as dropped files, and go to `onError`.
 

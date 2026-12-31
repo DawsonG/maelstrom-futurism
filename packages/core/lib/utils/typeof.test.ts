@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, expectTypeOf, test } from 'vitest';
 import { isFunction, isString } from './typeof';
 
 describe('typeof', () => {
@@ -28,9 +28,15 @@ describe('typeof', () => {
   test('isString', () => {
     expect(isString('test')).toBe(true);
     expect(isString('')).toBe(true);
-    expect(isString(new String())).toBe(true);
     expect(isString([])).toBe(false);
     expect(isString({})).toBe(false);
     expect(isString(undefined)).toBe(false);
+  });
+
+  test('isString leaves out boxed strings, and narrows to string', () => {
+    expect(isString(new String('boxed'))).toBe(false);
+
+    const value: unknown = 'text';
+    if (isString(value)) expectTypeOf(value).toEqualTypeOf<string>();
   });
 });
