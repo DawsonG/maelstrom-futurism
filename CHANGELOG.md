@@ -88,6 +88,9 @@
   and fills the height the navbar leaves whatever the navbar's size.
 - `Column` with `topBorder` no longer breaks its smallest breakpoint's width.
 - `ThemeProvider` follows OS theme changes while the page is open, and body text uses the theme's `fonts.sans`.
+- Each `createTheme` call gets its own colours, so changing one theme's `colors` or `customColors` no longer changes
+  other themes or the object you passed. `ThemeProvider` leaves out, with a warning, custom colours whose name or value
+  could break its CSS.
 - `Button`'s ripple starts under the pointer on scrolled pages.
 - `CountUp` animates when its `value` changes later, shows the number without counting when reduced motion is
   preferred, and no longer crashes in browsers without `IntersectionObserver`.

@@ -66,7 +66,7 @@ class Theme {
   height = (name: string): string => this.heights[name as keyof typeof this.heights];
 
   constructor(themeConfig: ThemeInterface) {
-    this.colors = themeConfig.colorSet;
+    this.colors = { ...themeConfig.colorSet };
   }
 }
 

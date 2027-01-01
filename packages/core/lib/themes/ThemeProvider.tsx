@@ -71,6 +71,22 @@ interface ThemeProviderProps {
   children: ReactNode;
 }
 
+const CUSTOM_COLOR_NAME = /^[A-Za-z0-9_-]+$/;
+// Characters that could end the declaration or the rule, or the <style> tag when rendered on a server.
+const UNSAFE_CSS_VALUE = /[;{}<>\\]/;
+
+/** `--mf-color-*` declarations for the theme's custom colours, leaving out any that can't be written safely. */
+const customColorDeclarations = (customColors: Record<string, string>): string =>
+  Object.entries(customColors)
+    .filter(([name, value]) => {
+      const isSafe = CUSTOM_COLOR_NAME.test(name) && !!value.trim() && !UNSAFE_CSS_VALUE.test(value);
+      if (!isSafe)
+        console.warn(`ThemeProvider: skipped custom colour ${JSON.stringify(name)}: ${JSON.stringify(value)}`);
+      return isSafe;
+    })
+    .map(([name, value]) => `--mf-color-${name}: ${value};`)
+    .join('\n            ');
+
 const buildGlobalStyles = (themeValue: Theme) => css`
         :root {
             /* Semantic colors */
@@ -86,9 +102,7 @@ const buildGlobalStyles = (themeValue: Theme) => css`
             --mf-secondary:     ${themeValue.color('secondary')};
             --mf-accent:        ${themeValue.color('accent')};
             --mf-focus:         ${themeValue.color('focus')};
-            ${Object.entries(themeValue.customColors)
-              .map(([name, value]) => `--mf-color-${name}: ${value};`)
-              .join('\n            ')}
+            ${customColorDeclarations(themeValue.customColors)}
             --mf-active:        ${themeValue.color('active')};
             --mf-alert:         ${themeValue.color('alert')};
             --mf-warning:       ${themeValue.color('warning')};

@@ -114,9 +114,8 @@ const NameToColorSetMap: Record<ColorSetName, ColorSet> = {
 };
 
 export const createTheme = (colorSetName: ColorSetName, overrides?: ThemeOverrides): Theme => {
-  const colorSet: ColorSet = overrides?.colors
-    ? { ...NameToColorSetMap[colorSetName], ...overrides.colors }
-    : NameToColorSetMap[colorSetName];
+  // Copied, so changing one theme's colours never changes another's.
+  const colorSet: ColorSet = { ...NameToColorSetMap[colorSetName], ...overrides?.colors };
 
   const theme = new Theme({ colorSet });
 
@@ -166,7 +165,7 @@ export const createTheme = (colorSetName: ColorSetName, overrides?: ThemeOverrid
   }
 
   if (overrides?.customColors) {
-    theme.customColors = overrides.customColors;
+    theme.customColors = { ...overrides.customColors };
   }
 
   return theme;

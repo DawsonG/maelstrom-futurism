@@ -144,3 +144,23 @@ test('keeps the toggle context and global styles between renders with the same p
   expect(seen[seen.length - 1]).toBe(seen[0]);
   expect(document.querySelectorAll('style').length).toBe(styleCount);
 });
+
+test('writes only custom colours that are safe in CSS', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const theme = createTheme('nordLight', {
+    customColors: {
+      brand: '#ff0066',
+      'bad name': 'red',
+      escape: 'red; } body { display: none',
+      tag: 'red</style><script>',
+    },
+  });
+  render(<ThemeProvider theme={theme}>App</ThemeProvider>);
+  const css = [...document.querySelectorAll('style')].map(style => style.textContent).join('');
+
+  expect(css).toContain('--mf-color-brand:#ff0066');
+  expect(css).not.toContain('bad name');
+  expect(css).not.toContain('display:none');
+  expect(css).not.toContain('<script>');
+  expect(warn).toHaveBeenCalledTimes(3);
+});
