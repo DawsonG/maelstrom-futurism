@@ -35,7 +35,6 @@ import PageNavbar from './pages/Navbar.tsx';
 import SelectPage from './pages/Select.tsx';
 import TabsPage from './pages/Tabs.tsx';
 import FeedbackPage from './pages/Feedback.tsx';
-import SecretPage from './pages/SecretPage.tsx';
 
 const router = createBrowserRouter([
   {
@@ -156,10 +155,6 @@ const router = createBrowserRouter([
       {
         path: '/navbar',
         element: <PageNavbar />,
-      },
-      {
-        path: '/asdf/jkl123',
-        element: <SecretPage />,
       },
     ],
   },
