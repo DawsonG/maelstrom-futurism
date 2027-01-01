@@ -49,7 +49,6 @@ const StandardButton = forwardRef<HTMLButtonElement, ButtonProps>(
       children,
       onClick,
       onMouseDown,
-      onMouseUp,
       size = 'md',
       variant = 'secondary',
       outline,
@@ -118,11 +117,10 @@ const StandardButton = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={buttonRef}
         onMouseDown={event => {
           addRipple(event);
-          onMouseDown?.(event);
-        }}
-        onMouseUp={event => {
+          // Each ripple's animation ends within --mf-dur-ripple, so clearing is timed from the press:
+          // a press dragged off the button never gets its mouseup.
           cleanUp();
-          onMouseUp?.(event);
+          onMouseDown?.(event);
         }}
         type={type}
         disabled={disabled || loading}

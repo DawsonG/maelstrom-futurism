@@ -91,7 +91,8 @@
 - Each `createTheme` call gets its own colours, so changing one theme's `colors` or `customColors` no longer changes
   other themes or the object you passed. `ThemeProvider` leaves out, with a warning, custom colours whose name or value
   could break its CSS.
-- `Button`'s ripple starts under the pointer on scrolled pages.
+- `Button`'s ripple starts under the pointer on scrolled pages, and a press dragged off the button no longer leaves
+  its ripple elements behind.
 - `ButtonGroup` with one button keeps its rounded corners. It has `role="group"` and passes other props, such as
   `aria-label` and `className`, to its element.
 - A `style` passed to `Icon` is merged with its size and layout instead of replacing them.

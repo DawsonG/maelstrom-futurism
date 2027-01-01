@@ -53,6 +53,20 @@ describe('Button', () => {
     expect(button.querySelector('.rippleContainer span')).toBeTruthy();
   });
 
+  test('clears its ripples after a press, even one dragged off the button without a mouseup', () => {
+    vi.useFakeTimers();
+    render(<Button>Go</Button>);
+    const button = screen.getByRole('button');
+
+    fireEvent.mouseDown(button);
+    fireEvent.mouseLeave(button);
+    expect(button.querySelector('.rippleContainer span')).toBeTruthy();
+
+    vi.advanceTimersByTime(1500);
+    expect(button.querySelector('.rippleContainer span')).toBeNull();
+    vi.useRealTimers();
+  });
+
   test('has no outer margin of its own', () => {
     render(<Button>Go</Button>);
     expect(getComputedStyle(screen.getByRole('button')).margin).toBe('0px');
