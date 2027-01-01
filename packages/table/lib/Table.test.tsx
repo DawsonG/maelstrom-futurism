@@ -12,6 +12,7 @@ const columns: ColumnProps[] = [
 const makeRows = (count: number): Row[] =>
   Array.from({ length: count }, (_, i) => ({ id: `row-${i}`, name: `Item ${i + 1}`, stock: 1000 + i }));
 
+const bodyRows = () => within(screen.getAllByRole('rowgroup')[1]).getAllByRole('row');
 const currentPage = () =>
   within(screen.getByRole('navigation', { name: 'Pagination' }))
     .getAllByRole('button')
@@ -36,5 +37,14 @@ describe('Table', () => {
     rerender(<Table columns={columns} data={makeRows(16)} defaultPageSize={8} />);
     rerender(<Table columns={columns} data={makeRows(24)} defaultPageSize={8} />);
     expect(currentPage()).toBe('2');
+  });
+
+  test('the page size select shows a defaultPageSize missing from pageSizeOptions', () => {
+    render(<Table columns={columns} data={makeRows(24)} defaultPageSize={10} pageSizeOptions={[8, 16]} />);
+    const select = screen.getByRole('combobox') as HTMLSelectElement;
+
+    expect(select.value).toBe('10');
+    expect([...select.options].map(option => option.value)).toEqual(['8', '10', '16']);
+    expect(bodyRows()).toHaveLength(10);
   });
 });

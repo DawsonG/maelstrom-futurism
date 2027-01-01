@@ -104,6 +104,9 @@ const Table = ({
   if (page !== currentPage) setPage(currentPage);
   const pageStart = (currentPage - 1) * pageSize;
   const pageRows = showPagination ? sorted.slice(pageStart, pageStart + pageSize) : sorted;
+  const sizeOptions = pageSizeOptions.includes(pageSize)
+    ? pageSizeOptions
+    : [...pageSizeOptions, pageSize].sort((a, b) => a - b);
 
   const handleSort = (colName: string) => {
     if (sortCol === colName) {
@@ -540,7 +543,7 @@ const Table = ({
                 setPage(1);
               }}
             >
-              {pageSizeOptions.map(n => (
+              {sizeOptions.map(n => (
                 <option key={n} value={n}>
                   {n}
                 </option>
