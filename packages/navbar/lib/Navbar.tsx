@@ -10,12 +10,12 @@ interface NavbarProps {
 
 const Navbar = ({ brand, rightSide }: NavbarProps): ReactNode => {
   return (
-    <div className={styles.navbarRow}>
+    <nav className={styles.navbarRow}>
       <Container className={styles.navbarWrapper}>
         {brand}
         {rightSide}
       </Container>
-    </div>
+    </nav>
   );
 };
 

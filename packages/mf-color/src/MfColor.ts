@@ -109,7 +109,7 @@ export default class MfColor {
    * @returns the raw RgbaColor stored in the MfColor object
    */
   public toColor(): RgbaColor {
-    return this._color;
+    return { ...this._color };
   }
 
   /**
