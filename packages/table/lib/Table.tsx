@@ -29,6 +29,8 @@ export interface TableProps {
   pageSizeOptions?: number[];
   onRowAction?: (row: Record<string, string | number>) => void;
   rowActionIcon?: ReactNode;
+  /** Shown in place of the rows when there are none. Defaults to "No records", or "No matching records" while searching. */
+  emptyMessage?: ReactNode;
 }
 
 const DENSITY_LABELS: Record<Density, string> = {
@@ -63,6 +65,7 @@ const Table = ({
   pageSizeOptions = [8, 16, 32],
   onRowAction,
   rowActionIcon,
+  emptyMessage,
 }: TableProps) => {
   const ease = EASE_FUNCTION;
 
@@ -104,6 +107,7 @@ const Table = ({
   if (page !== currentPage) setPage(currentPage);
   const pageStart = (currentPage - 1) * pageSize;
   const pageRows = showPagination ? sorted.slice(pageStart, pageStart + pageSize) : sorted;
+  const columnCount = columns.length + (onRowAction ? 1 : 0);
   const sizeOptions = pageSizeOptions.includes(pageSize)
     ? pageSizeOptions
     : [...pageSizeOptions, pageSize].sort((a, b) => a - b);
@@ -300,6 +304,12 @@ const Table = ({
         border-bottom: none;
     `;
 
+  const emptyTdStyle = css`
+        padding: 24px 16px;
+        text-align: center;
+        color: var(--mf-text-muted);
+    `;
+
   const actionTdStyle = css`
         padding: 0 8px;
         border-bottom: 1px solid var(--mf-border-muted);
@@ -485,6 +495,13 @@ const Table = ({
           </tr>
         </thead>
         <tbody>
+          {pageRows.length === 0 && (
+            <tr>
+              <td colSpan={columnCount} css={emptyTdStyle}>
+                {emptyMessage ?? (query.trim() ? 'No matching records' : 'No records')}
+              </td>
+            </tr>
+          )}
           {pageRows.map((row, i) => {
             const isLast = i === pageRows.length - 1;
             return (

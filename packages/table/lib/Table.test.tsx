@@ -55,4 +55,24 @@ describe('Table', () => {
     expect(bodyRows()).toHaveLength(1);
     expect(screen.getByText('Item 18')).toBeTruthy();
   });
+
+  test('shows a row saying there are no records', () => {
+    render(<Table columns={columns} data={[]} onRowAction={() => {}} />);
+    const cell = screen.getByRole('cell', { name: 'No records' });
+
+    expect(cell.getAttribute('colspan')).toBe('3');
+  });
+
+  test('shows a row saying nothing matches the search', () => {
+    render(<Table columns={columns} data={makeRows(3)} />);
+    fireEvent.change(screen.getByPlaceholderText('Search…'), { target: { value: 'nothing like this' } });
+
+    expect(screen.getByRole('cell', { name: 'No matching records' })).toBeTruthy();
+  });
+
+  test('emptyMessage replaces the empty-state text', () => {
+    render(<Table columns={columns} data={[]} emptyMessage="Nothing in stock" />);
+
+    expect(screen.getByRole('cell', { name: 'Nothing in stock' })).toBeTruthy();
+  });
 });

@@ -43,6 +43,7 @@
 - `Modal`: `footer` and `aria-label` props. The component returned by `useModal` accepts every `Modal` prop.
 - `Button` and `LinkButton` forward their `ref`.
 - `Button` accepts `type="reset"`.
+- `Table`: an `emptyMessage` prop.
 - `ZoomableImage` opens from the keyboard with Enter or Space, and takes an `onKeyDown` prop.
 - Form props: `DropZone` `required`, `CheckboxGroup` `requiredMessage`, `DateInput` `disabledDaysMessage` and
   `FormBuilder` `submitLabel`. `TextArea` takes `helpText`, `variant`, `styles`, `className` and a `ref`. `Combobox`
@@ -105,7 +106,8 @@
 - `DropZone` applies `accept` to dropped files, and a click opens one file picker instead of two.
 - `Table`'s pager, density and row-action buttons no longer submit an enclosing form.
 - `Table`: "Previous page" goes back one page after the data shrinks, instead of taking several clicks. A
-  `defaultPageSize` missing from `pageSizeOptions` is added to the page size select. Search matches numeric columns.
+  `defaultPageSize` missing from `pageSizeOptions` is added to the page size select. Search matches numeric columns. A
+  row says when there are no records, or none match the search.
 - `Box` no longer writes its style props to the DOM as attributes.
 - `Card` with `href` and `actions` no longer puts the actions inside its link, which was invalid HTML and made
   clicking an action follow the link. Without `href`, anchor-only props such as `target` stay off its `div`.
