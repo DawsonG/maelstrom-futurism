@@ -35,6 +35,32 @@ describe('ZoomableImage', () => {
     expect(document.activeElement).toBe(thumbnail);
   });
 
+  test('the zoomed image chooses from srcSet for its own size, fetched like the thumbnail', () => {
+    render(
+      <ZoomableImage
+        src="cat-400.jpg"
+        srcSet="cat-400.jpg 400w, cat-1600.jpg 1600w"
+        sizes="200px"
+        crossOrigin="anonymous"
+        referrerPolicy="no-referrer"
+        alt="A cat"
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'A cat' }));
+    const zoomed = document.querySelector('dialog img') as HTMLImageElement;
+
+    expect(zoomed.getAttribute('srcset')).toBe('cat-400.jpg 400w, cat-1600.jpg 1600w');
+    expect(zoomed.getAttribute('sizes')).toBe('90vw');
+    expect(zoomed.getAttribute('crossorigin')).toBe('anonymous');
+    expect(zoomed.getAttribute('referrerpolicy')).toBe('no-referrer');
+  });
+
+  test('the zoomed image has no sizes without a srcSet', () => {
+    render(<ZoomableImage src="cat.png" sizes="200px" alt="A cat" />);
+    fireEvent.click(screen.getByRole('button', { name: 'A cat' }));
+    expect(document.querySelector('dialog img')?.hasAttribute('sizes')).toBe(false);
+  });
+
   test('ignores other keys', () => {
     render(<ZoomableImage src="cat.png" alt="A cat" />);
     fireEvent.keyDown(screen.getByRole('button', { name: 'A cat' }), { key: 'a' });

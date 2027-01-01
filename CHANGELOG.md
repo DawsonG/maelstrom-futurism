@@ -101,7 +101,8 @@
   clicking an action follow the link. Without `href`, anchor-only props such as `target` stay off its `div`.
 - `ContentBox` with `clampLines` keeps "Show less" when its children change while expanded, re-checks for overflow when
   it's resized, and gives the toggle `aria-expanded`. Its default border, and the one used with only `bg`, now render.
-- `ZoomableImage` returns focus to the thumbnail when the zoom closes.
+- `ZoomableImage` returns focus to the thumbnail when the zoom closes. The zoomed image uses `srcSet`, choosing a
+  candidate for its own size rather than the thumbnail's `sizes`.
 - `CopyButton` shows a failure message when copying fails, instead of an unhandled rejection (or a `TypeError` on
   pages without https). A `targetId` or `targetRef` with no element fails instead of copying the button's label, and
   each click restarts the message's timer.

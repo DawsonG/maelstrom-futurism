@@ -13,6 +13,10 @@ import { EASE_FUNCTION } from '../motion';
 import { resolveStyles, type StyleOverride } from '../utils/composeStyles';
 
 export type ZoomableImageProps = {
+  /** The zoomed image also uses `srcSet`, choosing from it for its own size
+   *  rather than by the thumbnail's `sizes`. */
+  srcSet?: string;
+
   /** Style override applied to the inline (non-zoomed) <img>. */
   styles?: StyleOverride;
   className?: string;
@@ -59,8 +63,11 @@ const fullImageEnter = keyframes`
   to { opacity: 1; transform: scale(1); }
 `;
 
+/** The zoomed image's largest width, which is what it picks its `srcSet` candidate for. */
+const FULL_IMAGE_SIZES = '90vw';
+
 const fullImageStyle = emotionCss`
-  max-width: 90vw;
+  max-width: ${FULL_IMAGE_SIZES};
   max-height: 90vh;
   cursor: zoom-out;
   animation: ${fullImageEnter} var(--mf-dur-normal) ${EASE_FUNCTION};
@@ -152,7 +159,15 @@ export const ZoomableImage = ({
             <button type="button" css={closeButtonStyle} aria-label="Close" onClick={() => setIsOpen(false)}>
               <span aria-hidden="true">&times;</span>
             </button>
-            <img css={fullImageStyle} src={rest.src} alt={alt} />
+            <img
+              css={fullImageStyle}
+              src={rest.src}
+              srcSet={rest.srcSet}
+              sizes={rest.srcSet ? FULL_IMAGE_SIZES : undefined}
+              crossOrigin={rest.crossOrigin}
+              referrerPolicy={rest.referrerPolicy}
+              alt={alt}
+            />
           </dialog>,
           document.body,
         )}
