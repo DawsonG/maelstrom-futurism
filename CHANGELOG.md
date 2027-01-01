@@ -46,6 +46,8 @@
 - `Button` and `LinkButton` forward their `ref`.
 - `Button` accepts `type="reset"`.
 - `Table`: an `emptyMessage` prop, and `getRowKey` to key rows by something stable such as an id.
+- `Paper`: `PaperDirection` is exported, and `direction` also takes `'top'` or `'bottom'`, so it can be set without a
+  cast.
 - `ZoomableImage` opens from the keyboard with Enter or Space, and takes an `onKeyDown` prop.
 - Form props: `DropZone` `required`, `CheckboxGroup` `requiredMessage`, `DateInput` `disabledDaysMessage` and
   `FormBuilder` `submitLabel`. `TextArea` takes `helpText`, `variant`, `styles`, `className` and a `ref`. `Combobox`
@@ -63,6 +65,9 @@
 - Right and bottom `Modal` drawers open flush with the screen edge.
 - `Modal size="xs"` makes the panel 360px wide. It was ignored, leaving the panel as narrow as its content.
 - Opening a `Modal` no longer shifts the page sideways: the body is padded by the width of the scrollbar it hides.
+- `Paper` no longer crashes when its saved reading preferences hold a font or spacing it doesn't know; each unknown
+  value falls back to its default, and a saved size is kept between 14 and 28px. Preferences are saved when the reader
+  changes one, not every time a `Paper` mounts. Every `Paper` on the page, and in other tabs, shows a change at once.
 - `useModal` no longer discards what was typed in the modal when the parent re-renders, and a second close path no
   longer reopens it.
 - `Tooltip` with `trigger="click"` opens. Hover tooltips also open on keyboard focus and stay open while the trigger has

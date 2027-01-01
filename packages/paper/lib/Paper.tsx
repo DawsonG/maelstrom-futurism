@@ -1,12 +1,8 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 
 import styles from './styles.module.scss';
-import ReadabilityBar, {
-  type FontOption,
-  type SpacingOption,
-  READER_FONTS,
-  SPACING,
-} from './Readability/ReadabilityBar';
+import ReadabilityBar, { READER_FONTS, SPACING } from './Readability/ReadabilityBar';
+import { updatePrefs, useReaderPrefs } from './readerPrefs';
 
 export enum StackType {
   SINGLE = 'single',
@@ -37,7 +33,7 @@ type BackgroundOptions = 'none' | 'graph' | 'dot' | Background;
 export interface PaperProps {
   children: ReactNode;
   variant?: Variant;
-  direction?: VDirection;
+  direction?: 'top' | 'bottom' | VDirection;
   background?: BackgroundOptions;
   width?: string;
   centered?: boolean;
@@ -46,28 +42,6 @@ export interface PaperProps {
    *  this takes precedence over the reader's saved font preference. */
   font?: string;
   showReadabilityControls?: boolean;
-}
-
-// ─── Reader prefs (localStorage) ─────────────────────────────────────────────
-
-const PREFS_KEY = 'mf-paper-prefs';
-
-interface ReaderPrefs {
-  font: FontOption;
-  size: number;
-  spacing: SpacingOption;
-}
-
-const DEFAULT_PREFS: ReaderPrefs = { font: 'serif', size: 18, spacing: 'normal' };
-
-function loadPrefs(): ReaderPrefs {
-  try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    if (raw) return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
-  } catch {
-    // ignore — SSR or private browsing
-  }
-  return { ...DEFAULT_PREFS };
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -83,16 +57,7 @@ export default function Paper({
   font,
   showReadabilityControls = false,
 }: PaperProps) {
-  const [prefs, setPrefs] = useState<ReaderPrefs>(loadPrefs);
-
-  // Persist reader prefs to localStorage whenever they change
-  useEffect(() => {
-    try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-    } catch {
-      /* ignore */
-    }
-  }, [prefs]);
+  const prefs = useReaderPrefs();
 
   // ── outer (sheet) class list ──────────────────────────────────────────────
   const outerStyles = [styles.paper];
@@ -147,9 +112,9 @@ export default function Paper({
             font={prefs.font}
             size={prefs.size}
             spacing={prefs.spacing}
-            onFontChange={f => setPrefs(p => ({ ...p, font: f }))}
-            onSizeChange={s => setPrefs(p => ({ ...p, size: s }))}
-            onSpacingChange={sp => setPrefs(p => ({ ...p, spacing: sp }))}
+            onFontChange={f => updatePrefs({ font: f })}
+            onSizeChange={s => updatePrefs({ size: s })}
+            onSpacingChange={sp => updatePrefs({ spacing: sp })}
           />
         )}
 
