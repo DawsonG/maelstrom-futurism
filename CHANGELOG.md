@@ -92,6 +92,7 @@
   other themes or the object you passed. `ThemeProvider` leaves out, with a warning, custom colours whose name or value
   could break its CSS.
 - `Button`'s ripple starts under the pointer on scrolled pages.
+- A `style` passed to `Icon` is merged with its size and layout instead of replacing them.
 - `CountUp` animates when its `value` changes later, shows the number without counting when reduced motion is
   preferred, and no longer crashes in browsers without `IntersectionObserver`.
 - `DropZone` applies `accept` to dropped files, and a click opens one file picker instead of two.

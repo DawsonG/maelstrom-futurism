@@ -18,7 +18,7 @@ interface IconProps extends HTMLAttributes<HTMLDivElement> {
  * @param rotate optional number rotation of the icon
  * @returns Icon react component
  */
-export const Icon = ({ icon, size = 24, className, rotate, color, ...rest }: IconProps) => {
+export const Icon = ({ icon, size = 24, className, rotate, color, style, ...rest }: IconProps) => {
   const SvgIcon = useMemo(() => icons[icon], [icon]);
 
   if (!SvgIcon) return null;
@@ -28,6 +28,8 @@ export const Icon = ({ icon, size = 24, className, rotate, color, ...rest }: Ico
       className={className}
       aria-label={icon}
       role="img"
+      {...rest}
+      // A given `style` is merged over the defaults, rather than replacing them.
       style={{
         height: `${size}px`,
         width: `${size}px`,
@@ -37,8 +39,8 @@ export const Icon = ({ icon, size = 24, className, rotate, color, ...rest }: Ico
         alignItems: 'center',
         transform: rotate ? `rotate(${rotate}deg)` : undefined,
         color,
+        ...style,
       }}
-      {...rest}
     >
       <Suspense fallback={null}>
         {/* @ts-expect-error Server Component */}
