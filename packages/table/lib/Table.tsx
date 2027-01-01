@@ -1,4 +1,4 @@
-import { type ReactNode, useState, useMemo } from 'react';
+import { type Key, type ReactNode, useState, useMemo } from 'react';
 import { css } from '@emotion/react';
 import { EASE_FUNCTION } from '@maelstrom-futurism/core';
 import { Icon } from '@maelstrom-futurism/icons';
@@ -31,6 +31,8 @@ export interface TableProps {
   rowActionIcon?: ReactNode;
   /** Shown in place of the rows when there are none. Defaults to "No records", or "No matching records" while searching. */
   emptyMessage?: ReactNode;
+  /** A stable key for each row, such as its id. Without it, rows are keyed by their position in `data`. */
+  getRowKey?: (row: Record<string, string | number>) => Key;
 }
 
 const DENSITY_LABELS: Record<Density, string> = {
@@ -66,6 +68,7 @@ const Table = ({
   onRowAction,
   rowActionIcon,
   emptyMessage,
+  getRowKey,
 }: TableProps) => {
   const ease = EASE_FUNCTION;
 
@@ -78,6 +81,9 @@ const Table = ({
 
   const showToolbar = !!heading || showSearch || showDensity;
   const hasFooterRow = columns.some(col => col.footer);
+
+  const dataIndex = useMemo(() => new Map(data.map((row, i) => [row, i])), [data]);
+  const rowKey = (row: Record<string, string | number>) => (getRowKey ? getRowKey(row) : (dataIndex.get(row) ?? -1));
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -505,8 +511,7 @@ const Table = ({
           {pageRows.map((row, i) => {
             const isLast = i === pageRows.length - 1;
             return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id of their own.
-              <tr key={i} css={rowStyle}>
+              <tr key={rowKey(row)} css={rowStyle}>
                 {columns.map(col => (
                   <td
                     key={col.name}

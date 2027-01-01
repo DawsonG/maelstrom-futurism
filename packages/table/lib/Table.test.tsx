@@ -9,6 +9,11 @@ const columns: ColumnProps[] = [
   { name: 'stock', header: () => 'Stock', cell: value => value },
 ];
 
+const checkboxColumns: ColumnProps[] = [
+  columns[0],
+  { name: 'pick', header: () => 'Pick', cell: (_, row) => <input type="checkbox" aria-label={`Pick ${row.name}`} /> },
+];
+
 const makeRows = (count: number): Row[] =>
   Array.from({ length: count }, (_, i) => ({ id: `row-${i}`, name: `Item ${i + 1}`, stock: 1000 + i }));
 
@@ -74,5 +79,34 @@ describe('Table', () => {
     render(<Table columns={columns} data={[]} emptyMessage="Nothing in stock" />);
 
     expect(screen.getByRole('cell', { name: 'Nothing in stock' })).toBeTruthy();
+  });
+
+  test.each([
+    { keyedBy: 'its position in data', getRowKey: undefined },
+    { keyedBy: 'getRowKey', getRowKey: (row: Row) => row.id },
+  ])('a row keeps its cell state when sorted, keyed by $keyedBy', ({ getRowKey }) => {
+    const data = [
+      { id: 'a', name: 'Alpha' },
+      { id: 'b', name: 'Bravo' },
+    ];
+    render(<Table columns={checkboxColumns} data={data} getRowKey={getRowKey} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pick Alpha' }));
+
+    fireEvent.click(screen.getByRole('columnheader', { name: /^Name/ }));
+    fireEvent.click(screen.getByRole('columnheader', { name: /^Name/ }));
+
+    expect((screen.getByRole('checkbox', { name: 'Pick Alpha' }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('checkbox', { name: 'Pick Bravo' }) as HTMLInputElement).checked).toBe(false);
+  });
+
+  test('getRowKey keeps a row its cell state when data is replaced', () => {
+    const alpha = { id: 'a', name: 'Alpha' };
+    const bravo = { id: 'b', name: 'Bravo' };
+    const getRowKey = (row: Row) => row.id;
+    const { rerender } = render(<Table columns={checkboxColumns} data={[alpha, bravo]} getRowKey={getRowKey} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pick Bravo' }));
+
+    rerender(<Table columns={checkboxColumns} data={[bravo]} getRowKey={getRowKey} />);
+    expect((screen.getByRole('checkbox', { name: 'Pick Bravo' }) as HTMLInputElement).checked).toBe(true);
   });
 });
