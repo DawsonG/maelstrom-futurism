@@ -93,6 +93,7 @@
   could break its CSS.
 - `Button`'s ripple starts under the pointer on scrolled pages.
 - A `style` passed to `Icon` is merged with its size and layout instead of replacing them.
+- Icons no longer put duplicate ids in the page, such as `Outline` and `Layer_1` once for every icon shown.
 - `CountUp` animates when its `value` changes later, shows the number without counting when reduced motion is
   preferred, and no longer crashes in browsers without `IntersectionObserver`.
 - `DropZone` applies `accept` to dropped files, and a click opens one file picker instead of two.
