@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { css as emotionCss } from '@emotion/react';
 
 import Box, { type BoxProps } from './Box';
@@ -41,7 +41,7 @@ const getColors = (bg?: string, border?: string, variant?: Variant) => {
   if (bg || border) {
     return emotionCss`
       background-color: ${bg || 'var(--mf-content)'};
-      border: ${border || 'var(--mf-border)'};
+      border: ${border || 'var(--mf-border-width-thin) solid var(--mf-border)'};
     `;
   }
 
@@ -70,7 +70,7 @@ const getColors = (bg?: string, border?: string, variant?: Variant) => {
     default:
       return emotionCss`
         background-color: ${bg || 'var(--mf-content)'};
-        border: ${border || 'var(--mf-content)'};
+        border: ${border || 'var(--mf-border-width-thin) solid var(--mf-content)'};
       `;
   }
 };
@@ -89,23 +89,44 @@ const ContentBox = (props: ContentBoxProps): ReactNode => {
   );
   const resolvedStyles = resolveStyles(base, styles, style);
 
+  const contentId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
 
+  // Overflow can only be measured while clamped, so expanded content keeps its "Show less" toggle.
+  const measure = () => {
+    const element = contentRef.current;
+    if (!clampLines || isExpanded || !element) return;
+    setIsOverflowing(element.scrollHeight > element.clientHeight);
+  };
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: new children can change whether the content overflows.
-  useLayoutEffect(() => {
-    if (!clampLines || !contentRef.current) return;
-    setIsOverflowing(contentRef.current.scrollHeight > contentRef.current.clientHeight);
-  }, [clampLines, children]);
+  useLayoutEffect(measure, [clampLines, isExpanded, children]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `measure` reads only these and the ref.
+  useEffect(() => {
+    const element = contentRef.current;
+    if (!clampLines || isExpanded || !element || typeof ResizeObserver === 'undefined') return undefined;
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [clampLines, isExpanded]);
 
   const content = clampLines ? (
     <>
-      <div ref={contentRef} css={!isExpanded ? clampContentStyle(clampLines) : undefined}>
+      <div id={contentId} ref={contentRef} css={!isExpanded ? clampContentStyle(clampLines) : undefined}>
         {children}
       </div>
       {isOverflowing && (
-        <button type="button" css={toggleButtonStyle} onClick={() => setIsExpanded(prev => !prev)}>
+        <button
+          type="button"
+          css={toggleButtonStyle}
+          aria-expanded={isExpanded}
+          aria-controls={contentId}
+          onClick={() => setIsExpanded(prev => !prev)}
+        >
           {isExpanded ? 'Show less' : 'Show more'}
         </button>
       )}

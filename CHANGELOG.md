@@ -94,6 +94,8 @@
 - `DropZone` applies `accept` to dropped files, and a click opens one file picker instead of two.
 - `Table`'s pager, density and row-action buttons no longer submit an enclosing form.
 - `Box` no longer writes its style props to the DOM as attributes.
+- `ContentBox` with `clampLines` keeps "Show less" when its children change while expanded, re-checks for overflow when
+  it's resized, and gives the toggle `aria-expanded`. Its default border, and the one used with only `bg`, now render.
 - `ZoomableImage` returns focus to the thumbnail when the zoom closes.
 - `CopyButton` shows a failure message when copying fails, instead of an unhandled rejection (or a `TypeError` on
   pages without https). A `targetId` or `targetRef` with no element fails instead of copying the button's label, and
