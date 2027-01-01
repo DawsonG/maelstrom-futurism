@@ -68,17 +68,14 @@ export const spinnerStyle = css`
   vertical-align: -0.2em;
 `;
 
+// Squares only the corners where buttons meet, so a lone button keeps all four.
 export const buttonGroupStyle = css`
-  & button:first-of-type {
+  & > *:not(:last-child) {
     border-top-right-radius: 0px;
     border-bottom-right-radius: 0px;
   }
 
-  & button:not(:first-of-type):not(:last-child) {
-    border-radius: 0px;
-  }
-
-  & button:last-of-type {
+  & > *:not(:first-child) {
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;
   }
