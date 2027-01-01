@@ -1,6 +1,6 @@
 {
   "name": "@maelstrom-futurism/layout",
-  "version": "0.11.4",
+  "version": "0.12.0",
   "description": "Basic layout components of MF",
   "type": "module",
   "keywords": [
@@ -42,7 +42,7 @@
     "url": "https://github.com/DawsonG/maelstrom-futurism/issues"
   },
   "dependencies": {
-    "@maelstrom-futurism/core": "^0.11.0"
+    "@maelstrom-futurism/core": "^0.12.0"
   },
   "peerDependencies": {
     "@emotion/react": ">= 11.10.5",

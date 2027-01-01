@@ -1,6 +1,6 @@
 {
   "name": "@maelstrom-futurism/navbar",
-  "version": "0.11.4",
+  "version": "0.12.0",
   "description": "Simple navbar for MF",
   "type": "module",
   "source": "lib/index.ts",
@@ -32,8 +32,8 @@
     "directory": "packages/navbar"
   },
   "dependencies": {
-    "@maelstrom-futurism/core": "^0.11.0",
-    "@maelstrom-futurism/layout": "^0.11.4"
+    "@maelstrom-futurism/core": "^0.12.0",
+    "@maelstrom-futurism/layout": "^0.12.0"
   },
   "peerDependencies": {
     "@emotion/react": ">= 11.10.5",

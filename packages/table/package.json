@@ -1,6 +1,6 @@
 {
   "name": "@maelstrom-futurism/table",
-  "version": "0.11.4",
+  "version": "0.12.0",
   "description": "Simple table component",
   "type": "module",
   "main": "dist/index.js",
@@ -31,8 +31,8 @@
     "directory": "packages/table"
   },
   "dependencies": {
-    "@maelstrom-futurism/core": "^0.11.0",
-    "@maelstrom-futurism/icons": "^0.11.0"
+    "@maelstrom-futurism/core": "^0.12.0",
+    "@maelstrom-futurism/icons": "^0.12.0"
   },
   "peerDependencies": {
     "@emotion/react": ">= 11.10.5",

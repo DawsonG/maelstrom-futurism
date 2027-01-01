@@ -1,6 +1,6 @@
 {
   "name": "@maelstrom-futurism/core",
-  "version": "0.11.4",
+  "version": "0.12.0",
   "description": "Core package for shared resources in Maelstrom Futurism",
   "type": "module",
   "main": "dist/index.js",

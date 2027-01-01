@@ -1,6 +1,6 @@
 {
   "name": "@maelstrom-futurism/sidebar",
-  "version": "0.11.4",
+  "version": "0.12.0",
   "description": "A flexible sidebar component for navigation",
   "type": "module",
   "main": "dist/index.js",
@@ -33,9 +33,9 @@
     "directory": "packages/sidebar"
   },
   "dependencies": {
-    "@maelstrom-futurism/button": "^0.11.0",
-    "@maelstrom-futurism/core": "^0.11.0",
-    "@maelstrom-futurism/icons": "^0.11.0"
+    "@maelstrom-futurism/button": "^0.12.0",
+    "@maelstrom-futurism/core": "^0.12.0",
+    "@maelstrom-futurism/icons": "^0.12.0"
   },
   "peerDependencies": {
     "@emotion/react": ">= 11.10.5",
