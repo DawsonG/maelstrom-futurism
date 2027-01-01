@@ -7,7 +7,9 @@ type CardOwnProps = {
   styles?: StyleOverride;
 
   /** Renders the card as an anchor pointing to this URL, with hover/press
-   *  background feedback. Omit to render a plain, non-interactive div. */
+   *  background feedback. Omit to render a plain, non-interactive div.
+   *  With `actions`, the link covers the rest of the card but doesn't
+   *  contain the actions. Other props, apart from `className`, go to the link. */
   href?: string;
 
   /** An image (or any element) rendered flush across the top of the card,
@@ -77,15 +79,69 @@ const actionsStyle = emotionCss`
   border-top: var(--mf-border-width-thin) solid var(--mf-border);
 `;
 
+// With actions, the link can't contain them (buttons inside <a> are invalid, and
+// clicking one would navigate). It covers the card with a stretched `::after` instead,
+// beneath the actions.
+const cardWithLinkAndActions = emotionCss`
+  position: relative;
+
+  &:has(> a:focus-visible) {
+    outline: var(--mf-border-width-medium) solid var(--mf-focus);
+    outline-offset: 2px;
+  }
+`;
+
+const stretchedLink = emotionCss`
+  display: block;
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+`;
+
+const actionsAboveLink = emotionCss`
+  position: relative;
+  z-index: 1;
+`;
+
+/** Attributes that only mean something on an `<a>`. */
+const ANCHOR_ONLY = ['download', 'hrefLang', 'media', 'ping', 'referrerPolicy', 'rel', 'target', 'type'] as const;
+
 const Card = ({ children, styles, href, image, actions, ...rest }: CardProps): ReactNode => {
   const base = href ? emotionCss`${cardBase}${interactiveCard}` : cardBase;
 
   const resolvedStyles = resolveStyles(base, styles);
 
-  const content = (
+  const imageAndBody = (
     <>
       {image && <div css={imageStyle}>{image}</div>}
       {children && <div css={bodyStyle}>{children}</div>}
+    </>
+  );
+
+  if (href && actions) {
+    const { className, ...linkProps } = rest as AnchorHTMLAttributes<HTMLAnchorElement>;
+    return (
+      <div css={[resolvedStyles.css, cardWithLinkAndActions]} style={resolvedStyles.style} className={className}>
+        <a href={href} css={stretchedLink} {...linkProps}>
+          {imageAndBody}
+        </a>
+        <div css={[actionsStyle, actionsAboveLink]}>{actions}</div>
+      </div>
+    );
+  }
+
+  const content = (
+    <>
+      {imageAndBody}
       {actions && <div css={actionsStyle}>{actions}</div>}
     </>
   );
@@ -103,8 +159,11 @@ const Card = ({ children, styles, href, image, actions, ...rest }: CardProps): R
     );
   }
 
+  const divProps: Record<string, unknown> = { ...rest };
+  for (const key of ANCHOR_ONLY) delete divProps[key];
+
   return (
-    <div css={resolvedStyles.css} style={resolvedStyles.style} {...(rest as HTMLAttributes<HTMLDivElement>)}>
+    <div css={resolvedStyles.css} style={resolvedStyles.style} {...(divProps as HTMLAttributes<HTMLDivElement>)}>
       {content}
     </div>
   );

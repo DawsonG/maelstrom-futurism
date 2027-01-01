@@ -94,6 +94,8 @@
 - `DropZone` applies `accept` to dropped files, and a click opens one file picker instead of two.
 - `Table`'s pager, density and row-action buttons no longer submit an enclosing form.
 - `Box` no longer writes its style props to the DOM as attributes.
+- `Card` with `href` and `actions` no longer puts the actions inside its link, which was invalid HTML and made
+  clicking an action follow the link. Without `href`, anchor-only props such as `target` stay off its `div`.
 - `ContentBox` with `clampLines` keeps "Show less" when its children change while expanded, re-checks for overflow when
   it's resized, and gives the toggle `aria-expanded`. Its default border, and the one used with only `bg`, now render.
 - `ZoomableImage` returns focus to the thumbnail when the zoom closes.

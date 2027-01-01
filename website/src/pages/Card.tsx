@@ -80,6 +80,8 @@ const CardPage = () => (
     <h2>Card with Actions</h2>
     <p>
       Pass <code>actions</code> to render a button row at the bottom of the card, separated from the body by a divider.
+      With <code>href</code> too, the link covers the rest of the card but not the actions, so clicking an action
+      doesn't follow the link.
     </p>
 
     <CodeView>{`<Card
