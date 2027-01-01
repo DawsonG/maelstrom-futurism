@@ -47,4 +47,12 @@ describe('Table', () => {
     expect([...select.options].map(option => option.value)).toEqual(['8', '10', '16']);
     expect(bodyRows()).toHaveLength(10);
   });
+
+  test('search matches numeric columns', () => {
+    render(<Table columns={columns} data={makeRows(24)} />);
+    fireEvent.change(screen.getByPlaceholderText('Search…'), { target: { value: '1017' } });
+
+    expect(bodyRows()).toHaveLength(1);
+    expect(screen.getByText('Item 18')).toBeTruthy();
+  });
 });

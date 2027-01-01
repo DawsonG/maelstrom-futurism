@@ -105,7 +105,7 @@
 - `DropZone` applies `accept` to dropped files, and a click opens one file picker instead of two.
 - `Table`'s pager, density and row-action buttons no longer submit an enclosing form.
 - `Table`: "Previous page" goes back one page after the data shrinks, instead of taking several clicks. A
-  `defaultPageSize` missing from `pageSizeOptions` is added to the page size select.
+  `defaultPageSize` missing from `pageSizeOptions` is added to the page size select. Search matches numeric columns.
 - `Box` no longer writes its style props to the DOM as attributes.
 - `Card` with `href` and `actions` no longer puts the actions inside its link, which was invalid HTML and made
   clicking an action follow the link. Without `href`, anchor-only props such as `target` stay off its `div`.

@@ -82,7 +82,7 @@ const Table = ({
     return data.filter(row =>
       columns.some(col => {
         const val = row[col.name];
-        return typeof val === 'string' && val.toLowerCase().includes(q);
+        return (typeof val === 'string' || typeof val === 'number') && String(val).toLowerCase().includes(q);
       }),
     );
   }, [data, query, columns]);
