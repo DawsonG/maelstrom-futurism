@@ -173,4 +173,17 @@ describe('Modal', () => {
     render(<Modal title="T" footer={<button type="button">Save</button>} isShowing hide={() => {}} />);
     expect(screen.getByText('Save').closest('footer')).toBeTruthy();
   });
+
+  test.each([
+    { size: 'xs', width: '360px' },
+    { size: 'sm', width: '500px' },
+    { size: 'md', width: '760px' },
+    { size: 'lg', width: '900px' },
+    { size: 'xl', width: '1100px' },
+  ] as const)('size="$size" makes the panel $width wide', ({ size, width }) => {
+    render(<Modal title="T" size={size} isShowing hide={() => {}} />);
+    const panel = screen.getByRole('dialog').firstElementChild as HTMLElement;
+
+    expect(getComputedStyle(panel).width).toBe(width);
+  });
 });

@@ -12,6 +12,8 @@ export type Placement = 'left' | 'right' | 'top' | 'bottom';
 
 const getSizeStyle = (size?: Sizes): SerializedStyles | null => {
   switch (size) {
+    case 'xs':
+      return css`width: 360px;`;
     case 'sm':
       return css`width: 500px;`;
     case 'md':

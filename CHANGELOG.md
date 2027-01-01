@@ -59,6 +59,7 @@
   Escape, returns focus when closed, and is named by its title.
 - `Modal` no longer clips a `Combobox` list, `DropdownButton` menu or `Tooltip` at the panel's edge.
 - Right and bottom `Modal` drawers open flush with the screen edge.
+- `Modal size="xs"` makes the panel 360px wide. It was ignored, leaving the panel as narrow as its content.
 - `useModal` no longer discards what was typed in the modal when the parent re-renders, and a second close path no
   longer reopens it.
 - `Tooltip` with `trigger="click"` opens. Hover tooltips also open on keyboard focus and stay open while the trigger has
