@@ -79,6 +79,20 @@ describe('Button', () => {
     expect(getComputedStyle(screen.getByRole('button')).fontSize).toBe(`var(--mf-button-${scale}-font-size)`);
   });
 
+  test('type="reset" resets its form', () => {
+    const { container } = render(
+      <form>
+        <input name="title" defaultValue="Draft" />
+        <Button type="reset">Reset</Button>
+      </form>,
+    );
+    const input = container.querySelector('input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'Edited' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(input.value).toBe('Draft');
+  });
+
   test('has no outer margin of its own', () => {
     render(<Button>Go</Button>);
     expect(getComputedStyle(screen.getByRole('button')).margin).toBe('0px');

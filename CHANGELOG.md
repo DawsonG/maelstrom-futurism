@@ -42,6 +42,7 @@
 - The `maelstrom-futurism` meta package re-exports `feedback`, `icons` and `tabs`.
 - `Modal`: `footer` and `aria-label` props. The component returned by `useModal` accepts every `Modal` prop.
 - `Button` and `LinkButton` forward their `ref`.
+- `Button` accepts `type="reset"`.
 - `ZoomableImage` opens from the keyboard with Enter or Space, and takes an `onKeyDown` prop.
 - Form props: `DropZone` `required`, `CheckboxGroup` `requiredMessage`, `DateInput` `disabledDaysMessage` and
   `FormBuilder` `submitLabel`. `TextArea` takes `helpText`, `variant`, `styles`, `className` and a `ref`. `Combobox`

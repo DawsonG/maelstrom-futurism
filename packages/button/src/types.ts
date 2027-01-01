@@ -2,13 +2,13 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import type { StyleOverride } from '@maelstrom-futurism/core';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'cancel' | 'ghost' | 'link' | 'outline';
-export type ButtonType = 'button' | 'submit';
+export type ButtonType = 'button' | 'submit' | 'reset';
 export type Sizes = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> {
   children?: ReactNode;
 
-  /** Either type='submit' or type='button' */
+  /** 'button' (the default), 'submit' or 'reset' */
   type?: ButtonType;
 
   /** Style override — accepts Emotion SerializedStyles (composed with the
