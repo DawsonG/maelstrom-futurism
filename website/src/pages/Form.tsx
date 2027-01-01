@@ -33,7 +33,7 @@ const FormPage = () => {
     const data = new FormData(e.currentTarget);
     console.log(data.get("name"));
 }}>
-    <Input name="name" label="Name" />
+    <Input type="text" name="name" label="Name" />
     <Button type="submit">Submit</Button>
 </Form>`}</CodeView>
 
@@ -43,7 +43,7 @@ const FormPage = () => {
           setSubmittedValues(String(data.get('name') || '(empty)'));
         }}
       >
-        <Input name="name" label="Name" />
+        <Input type="text" name="name" label="Name" />
         <div className={submitRowStyle}>
           <Button type="submit" variant="primary">
             Submit
@@ -70,13 +70,13 @@ const FormPage = () => {
       </p>
 
       <CodeView>{`<Form confirmLeaveOnDirty onSubmit={handleSubmit}>
-    <Input name="draft" label="Draft title" />
+    <Input type="text" name="draft" label="Draft title" />
     <Button type="submit">Save</Button>
 </Form>`}</CodeView>
 
       <ContentBox>
         <Form confirmLeaveOnDirty onChange={() => setChangeCount(c => c + 1)} onSubmit={() => setChangeCount(0)}>
-          <Input name="draft" label="Draft title" />
+          <Input type="text" name="draft" label="Draft title" />
           <div className={dirtySubmitRowStyle}>
             <Button type="submit" variant="primary">
               Save
@@ -114,7 +114,7 @@ const FormPage = () => {
         setAjaxResult(\`Account created for "\${username}"\`);
     }}
 >
-    <Input name="username" label="Username" />
+    <Input type="text" name="username" label="Username" />
     <Button type="submit">Create Account</Button>
 </Form>`}</CodeView>
 
@@ -136,7 +136,7 @@ const FormPage = () => {
           return undefined;
         }}
       >
-        <Input name="username" label="Username" defaultValue="taken" />
+        <Input type="text" name="username" label="Username" defaultValue="taken" />
         <div className={submitRowStyle}>
           <Button type="submit" variant="primary">
             Create Account

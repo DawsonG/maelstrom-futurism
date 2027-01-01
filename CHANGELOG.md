@@ -32,6 +32,9 @@
   option now get the same check as dropped files, and go to `onError`.
 - **Pass a boolean to `Modal`'s `isShowing`.** Its type allowed a function, which is always truthy, so the modal stayed
   open. Passing one is now a type error.
+- **Import `button`, `icons`, `navbar`, `paper` and `table` from the package root.** Like the other packages, they now
+  have `exports` maps, so deep imports such as `@maelstrom-futurism/table/dist/Table` stop resolving.
+- **Install `@emotion/react` for `navbar`.** It's now a declared peer. `navbar` always needed it, through `layout`.
 
 ### Added
 
@@ -68,6 +71,9 @@
 - `Paper` no longer crashes when its saved reading preferences hold a font or spacing it doesn't know; each unknown
   value falls back to its default, and a saved size is kept between 14 and 28px. Preferences are saved when the reader
   changes one, not every time a `Paper` mounts. Every `Paper` on the page, and in other tabs, shows a change at once.
+- Package manifests: `license` is `MIT` in every package whose `LICENSE.md` is the MIT license (`icons` keeps
+  `SEE LICENSE IN LICENSE.md`, for the icon artwork's attribution terms), and `mf-color` has a `LICENSE.md`. `paper` no
+  longer installs `core`, which it never used. Stale `gitHead` fields are gone, and `modal` has a description.
 - `useModal` no longer discards what was typed in the modal when the parent re-renders, and a second close path no
   longer reopens it.
 - `Tooltip` with `trigger="click"` opens. Hover tooltips also open on keyboard focus and stay open while the trigger has

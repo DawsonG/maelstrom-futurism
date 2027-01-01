@@ -37,7 +37,6 @@
     "react": ">= 18.3.1",
     "react-dom": ">= 18.3.1"
   },
-  "gitHead": "839026702c7b52490406b7ac80860b4877805658",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

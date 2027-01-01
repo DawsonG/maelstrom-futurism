@@ -27,7 +27,7 @@
   },
   "author": "Dawson Goodell <dawsong@osmstudios.com>",
   "homepage": "https://mf.osmstudios.com",
-  "license": "SEE LICENSE IN LICENSE.md",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DawsonG/maelstrom-futurism.git",
@@ -42,6 +42,5 @@
     "@emotion/react": ">= 11.10.5",
     "react": ">= 18.3.1",
     "react-dom": ">= 18.3.1"
-  },
-  "gitHead": "839026702c7b52490406b7ac80860b4877805658"
+  }
 }
