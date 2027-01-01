@@ -1,0 +1,40 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, test } from 'vitest';
+import { type ColumnProps, Table } from '.';
+
+type Row = Record<string, string | number>;
+
+const columns: ColumnProps[] = [
+  { name: 'name', header: () => 'Name', cell: value => value, sortable: true },
+  { name: 'stock', header: () => 'Stock', cell: value => value },
+];
+
+const makeRows = (count: number): Row[] =>
+  Array.from({ length: count }, (_, i) => ({ id: `row-${i}`, name: `Item ${i + 1}`, stock: 1000 + i }));
+
+const currentPage = () =>
+  within(screen.getByRole('navigation', { name: 'Pagination' }))
+    .getAllByRole('button')
+    .find(button => button.getAttribute('aria-current') === 'page')?.textContent;
+
+describe('Table', () => {
+  test('"Previous page" goes back one page after the data shrinks', () => {
+    const { rerender } = render(<Table columns={columns} data={makeRows(24)} defaultPageSize={8} />);
+    fireEvent.click(screen.getByRole('button', { name: '3' }));
+
+    rerender(<Table columns={columns} data={makeRows(16)} defaultPageSize={8} />);
+    expect(currentPage()).toBe('2');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+    expect(currentPage()).toBe('1');
+  });
+
+  test('stays on the last page it showed when shrunk data grows back', () => {
+    const { rerender } = render(<Table columns={columns} data={makeRows(24)} defaultPageSize={8} />);
+    fireEvent.click(screen.getByRole('button', { name: '3' }));
+
+    rerender(<Table columns={columns} data={makeRows(16)} defaultPageSize={8} />);
+    rerender(<Table columns={columns} data={makeRows(24)} defaultPageSize={8} />);
+    expect(currentPage()).toBe('2');
+  });
+});

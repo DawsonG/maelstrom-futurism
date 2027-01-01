@@ -101,6 +101,7 @@ const Table = ({
   const totalRows = sorted.length;
   const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
   const currentPage = Math.min(page, totalPages);
+  if (page !== currentPage) setPage(currentPage);
   const pageStart = (currentPage - 1) * pageSize;
   const pageRows = showPagination ? sorted.slice(pageStart, pageStart + pageSize) : sorted;
 
@@ -549,7 +550,7 @@ const Table = ({
           <nav css={pagerStyle} aria-label="Pagination">
             <button
               type="button"
-              onClick={() => setPage(p => Math.max(1, p - 1))}
+              onClick={() => setPage(currentPage - 1)}
               disabled={currentPage === 1}
               aria-label="Previous page"
             >
@@ -573,7 +574,7 @@ const Table = ({
             )}
             <button
               type="button"
-              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+              onClick={() => setPage(currentPage + 1)}
               disabled={currentPage === totalPages}
               aria-label="Next page"
             >
