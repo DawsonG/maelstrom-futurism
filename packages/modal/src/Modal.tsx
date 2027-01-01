@@ -43,7 +43,7 @@ export interface ModalProps {
   variant?: Variant;
   /** Edge the drawer slides in from. Only used when variant="drawer" */
   placement?: Placement;
-  isShowing?: boolean | (() => void);
+  isShowing?: boolean;
   hide: () => void;
 }
 

@@ -1,7 +1,7 @@
 import { StrictMode, useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, test, vi } from 'vitest';
-import { Modal, useModal } from '.';
+import { describe, expect, expectTypeOf, test, vi } from 'vitest';
+import { Modal, type ModalProps, useModal } from '.';
 
 const CounterPage = () => {
   const [toggle, RenderModal] = useModal();
@@ -185,5 +185,9 @@ describe('Modal', () => {
     const panel = screen.getByRole('dialog').firstElementChild as HTMLElement;
 
     expect(getComputedStyle(panel).width).toBe(width);
+  });
+
+  test('isShowing is a boolean, so a function (always truthy) is a type error', () => {
+    expectTypeOf<ModalProps['isShowing']>().toEqualTypeOf<boolean | undefined>();
   });
 });

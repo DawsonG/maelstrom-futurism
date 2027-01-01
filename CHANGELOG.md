@@ -30,6 +30,8 @@
 - **`isString` is false for `new String(...)` objects.** It now narrows to `string`, rather than `string | String`.
 - **Expect `DropZone` to reject picked files that don't match `accept`.** Files chosen with the picker's "All files"
   option now get the same check as dropped files, and go to `onError`.
+- **Pass a boolean to `Modal`'s `isShowing`.** Its type allowed a function, which is always truthy, so the modal stayed
+  open. Passing one is now a type error.
 
 ### Added
 
