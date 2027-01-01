@@ -93,6 +93,8 @@
   could break its CSS.
 - `Button`'s ripple starts under the pointer on scrolled pages, and a press dragged off the button no longer leaves
   its ripple elements behind.
+- `Button variant="link"` takes its font size from `size` and the theme, like the other variants, instead of a fixed
+  16px.
 - `ButtonGroup` with one button keeps its rounded corners. It has `role="group"` and passes other props, such as
   `aria-label` and `className`, to its element.
 - A `style` passed to `Icon` is merged with its size and layout instead of replacing them.

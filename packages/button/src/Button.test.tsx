@@ -67,6 +67,18 @@ describe('Button', () => {
     vi.useRealTimers();
   });
 
+  test.each([
+    { size: undefined, scale: 'md' },
+    { size: 'sm', scale: 'sm' },
+  ] as const)("the link variant uses the theme's $scale font size", ({ size, scale }) => {
+    render(
+      <Button variant="link" size={size}>
+        Go
+      </Button>,
+    );
+    expect(getComputedStyle(screen.getByRole('button')).fontSize).toBe(`var(--mf-button-${scale}-font-size)`);
+  });
+
   test('has no outer margin of its own', () => {
     render(<Button>Go</Button>);
     expect(getComputedStyle(screen.getByRole('button')).margin).toBe('0px');

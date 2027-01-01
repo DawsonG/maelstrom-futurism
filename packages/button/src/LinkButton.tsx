@@ -10,7 +10,6 @@ const linkButtonBase = css`
   padding: 0;
   background: transparent;
   cursor: pointer;
-  font-size: 16px;
   color: var(--mf-text);
 
   &:hover:not(:disabled) {
@@ -42,13 +41,18 @@ const LinkButton = forwardRef<HTMLButtonElement, ButtonProps>(
       styles,
       style,
       variant: _variant,
-      size: _size,
+      size = 'md',
       outline: _outline,
       ...rest
     },
     ref,
   ) => {
-    const resolvedStyles = resolveStyles(linkButtonBase, styles, style);
+    // The same font size as the other variants at this size, which follows the theme.
+    const base = css`
+      ${linkButtonBase}
+      font-size: var(--mf-button-${size}-font-size);
+    `;
+    const resolvedStyles = resolveStyles(base, styles, style);
 
     return (
       <button
